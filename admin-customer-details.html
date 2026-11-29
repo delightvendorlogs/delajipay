@@ -81,20 +81,20 @@ async function load(){
 }
 
 $("admin-wallet-adjust-form").addEventListener("submit",async event=>{
- event.preventDefault();const button=event.currentTarget.querySelector("button");
+ event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button");
  const amount=Number($("wallet-adjust-amount").value),reason=$("wallet-adjust-reason").value.trim(),direction=$("wallet-adjust-direction").value;
  if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){note("Enter a valid amount in naira.");return;}
  button.disabled=true;button.textContent="Applying…";
  try{const {data,error}=await supabase.rpc("admin_adjust_customer_wallet",{p_user_id:id,p_amount_kobo:Math.round(amount*100),p_direction:direction,p_reason:reason});if(error)throw error;if(!data?.ok)throw new Error("Wallet adjustment was not completed.");
-  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent=(direction==="credit"?"Wallet credited. ":"Wallet debited. ")+"New balance: "+money(data.balance_kobo);event.currentTarget.reset();await load();
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent=(direction==="credit"?"Wallet credited. ":"Wallet debited. ")+"New balance: "+money(data.balance_kobo);form.reset();await load();
  }catch(error){note(error.message||"Could not adjust this wallet.");}
  finally{button.disabled=false;button.textContent="Apply wallet adjustment";}
 });
 $("admin-customer-notify-form").addEventListener("submit",async event=>{
- event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;button.textContent="Sending…";
+ event.preventDefault();const form=event.currentTarget;const button=form.querySelector("button");button.disabled=true;button.textContent="Sending…";
  try{const payload={user_id:id,title:$("customer-notify-title").value.trim(),body:$("customer-notify-body").value.trim(),category:$("customer-notify-category").value};
   const {data,error}=await supabase.functions.invoke("admin-customer-actions",{body:{action:"send-notification",...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Notification was not sent.");
-  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Notification sent to this customer.";event.currentTarget.reset();
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Notification sent to this customer.";form.reset();
  }catch(error){note(error.message||"Could not send the customer notification.");}
  finally{button.disabled=false;button.textContent="Send notification";}
 });
