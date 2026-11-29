@@ -168,7 +168,7 @@ function popularServiceRank(service){
  }
  return POPULAR_SERVICE_ORDER.length;
 }
-function sortServicesPopularFirst(services){
+function customerPoolLabel(value,fallback){return String(value||fallback||"").replace(/\\beconomy\\b/gi,"Cheaper");}\nfunction sortServicesPopularFirst(services){
  return (services||[]).map((service,index)=>({service,index,rank:popularServiceRank(service)}))
   .sort((a,b)=>a.rank-b.rank||a.index-b.index).map(entry=>entry.service);
 }
@@ -221,7 +221,7 @@ function renderSelectedService(){
     const renderChosenPool=()=>{
      const chosen=quote.pools.find(item=>String(item.id)===String(selectedPoolId));
      if(!chosen)return;
-     selectedName.textContent=chosen.label||"Selected pool";
+     selectedName.textContent=customerPoolLabel(chosen.label,"Selected pool");
      selectedMeta.textContent=money(chosen.customerPriceKobo)+" · "+Number(chosen.stock).toLocaleString()+" numbers available";
      selectedSummary.hidden=false;poolGrid.hidden=true;
      poolTitle.textContent="Selected pool";
@@ -231,7 +231,7 @@ function renderSelectedService(){
     quote.pools.forEach((pool,index)=>{
      const option=document.createElement("button");option.type="button";option.className="sms-pool-option";option.setAttribute("aria-pressed",String(String(pool.id)===String(selectedPoolId)));
      const top=document.createElement("span");top.className="sms-pool-option-top";
-     const name=document.createElement("strong");name.textContent=pool.label||("Pool "+(index+1));
+     const name=document.createElement("strong");name.textContent=customerPoolLabel(pool.label,"Pool "+(index+1));
      const selected=document.createElement("span");selected.className="sms-pool-selected";selected.textContent=String(pool.id)===String(selectedPoolId)?"Recommended":"Select";
      top.append(name,selected);
      const price=document.createElement("strong");price.className="sms-pool-price";price.textContent=money(pool.customerPriceKobo);
