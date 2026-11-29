@@ -157,12 +157,12 @@ function base64Url(bytes: Uint8Array) {
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
-async function serviceRef(provider: string, country: string, code: string, name: string) {
+async function serviceRef(provider: string, country: string, code: string, name: string, icon = "") {
   if (!SERVICE_REF_SECRET) throw new Error("Service catalogue is unavailable.");
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const keyBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SERVICE_REF_SECRET));
   const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt"]);
-  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify({ provider, country, code, name, issued: Date.now() })));
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify({ provider, country, code, name, icon, issued: Date.now() })));
   return base64Url(iv) + "." + base64Url(new Uint8Array(encrypted));
 }
 async function countries(engine = "1") {
@@ -192,7 +192,7 @@ async function services(country: string, mode: string, includeProviderCode = fal
     const countryRow=countryRows.find((x:any)=>countryId?String(x.id)===String(countryId):x.code===code);
     if(!countryRow)throw new Error("This country is not available on Server 2.");
     const servicesList=smsServiceRows(await smsBowerRequest({action:"getServicesList"}));
-    const live=await Promise.all(servicesList.map(async(item:any)=>{try{const raw=await smsBowerRequest({action:"getPricesV3",country:countryRow.id,service:item.code});const countryBranch=raw?.[String(countryRow.id)]??raw?.[String(countryRow.id).toLowerCase()];const serviceBranch=countryBranch?.[String(item.code)]??countryBranch?.[String(item.code).toLowerCase()];const pools=smsPrices(serviceBranch??(countryBranch?{}:raw));if(!pools.length)return null;return {ref:await serviceRef("smsbower",code,item.code+"|"+countryRow.id,item.name),name:cleanServiceName(item.name),icon:item.icon,available:true,available_count:pools.reduce((sum:number,p:any)=>sum+p.stock,0),code:item.code};}catch(error){console.warn("SMSBower service inventory lookup failed",item.code,error instanceof Error?error.message:String(error));return null;}}));
+    const live=await Promise.all(servicesList.map(async(item:any)=>{try{const raw=await smsBowerRequest({action:"getPricesV3",country:countryRow.id,service:item.code});const countryBranch=raw?.[String(countryRow.id)]??raw?.[String(countryRow.id).toLowerCase()];const serviceBranch=countryBranch?.[String(item.code)]??countryBranch?.[String(item.code).toLowerCase()];const pools=smsPrices(serviceBranch??(countryBranch?{}:raw));if(!pools.length)return null;return {ref:await serviceRef("smsbower",code,item.code+"|"+countryRow.id,item.name,item.icon),name:cleanServiceName(item.name),icon:item.icon,available:true,available_count:pools.reduce((sum:number,p:any)=>sum+p.stock,0),code:item.code};}catch(error){console.warn("SMSBower service inventory lookup failed",item.code,error instanceof Error?error.message:String(error));return null;}}));
     return {success:true,services:live.filter(Boolean)};
   }
   if (catalogue === "usa" && code === "US") { provider = "textverified"; data = await textVerifiedRequest("/services?numberType=mobile&reservationType=verification"); }
@@ -208,7 +208,7 @@ async function services(country: string, mode: string, includeProviderCode = fal
   else throw new Error("Choose a valid number destination.");
   const normalized = (provider === "fetchsms" ? rows(data).map((item:any)=>normalizeService({...item,service_code:str(item?.id,item?.service_id,item?.serviceId,item?.service_code,item?.code,item?.slug)})) : rows(data).map(normalizeService)).filter(Boolean);
   const available = normalized;
-  const publicServices = await Promise.all(available.map(async (item:any)=>({ref:await serviceRef(provider,code,item.code,item.name),name:item.name,icon:item.icon,available:provider==="textverified"?true:item.available,available_count:provider==="textverified"?null:item.available_count,...(includeProviderCode?{code:item.code}: {})})));
+  const publicServices = await Promise.all(available.map(async (item:any)=>({ref:await serviceRef(provider,code,item.code,item.name,item.icon),name:item.name,icon:item.icon,available:provider==="textverified"?true:item.available,available_count:provider==="textverified"?null:item.available_count,...(includeProviderCode?{code:item.code}: {})})));
   return { success:true, services:publicServices };
 }
 Deno.serve(async (req: Request) => {
