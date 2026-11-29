@@ -436,7 +436,7 @@ async function actionStatus(orderId:string,userId:string){
 async function actionCancel(orderId:string,userId:string){
   let order=await ownOrder(orderId,userId);
   if(order.otp_code||order.status==="received")return json({success:false,error:"A message has already arrived. This order cannot be cancelled or refunded."},409);
-  if(order.status==="refunded")return json({success:true,order:customerOrder(order),refunded:true});
+  if(order.refunded_at||order.status==="refunded"||order.status==="cancelled")return json({success:true,order:customerOrder(order),refunded:true,cancelled:order.status==="cancelled"});
   if(!order.provider_order_id&&order.provider_key==="textverified"){try{order=await recoverTextVerifiedOrder(order);}catch(error){console.warn("TextVerified cancellation recovery deferred:",error instanceof Error?error.message:"unknown error");}}
   if(!order.provider_order_id)return json({success:false,error:"We are still retrieving the number from TextVerified. Refresh the order in a moment; do not purchase again."},409);
   const id=encodeURIComponent(order.provider_order_id);
