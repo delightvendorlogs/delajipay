@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 const SUPABASE_URL = "https://fgkkzxfaxgkkcbkwbamx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: window.sessionStorage?.getItem("bjverify-admin-impersonation") === "1" ? "bjverify-admin-impersonation-auth-token" : undefined }
 });
 
 const $ = (selector) => document.querySelector(selector);
@@ -459,7 +459,7 @@ if (!onAuthPage && !isAdminPage) {
 }
 
 document.querySelectorAll("[data-signout]").forEach((button) => {
-  button.addEventListener("click", async () => { await supabase.auth.signOut(); go("login.html"); });
+  button.addEventListener("click", async () => { await supabase.auth.signOut(); sessionStorage.removeItem("bjverify-admin-impersonation"); go("login.html"); });
 });
 
 const profileName = $("#account-name");
