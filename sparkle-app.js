@@ -10,7 +10,8 @@ let activeEngine="1";
 
 
 const money=kobo=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(kobo||0)/100);
-const shownCodePopupOrders=new Set();\nconst shownPurchasePopupOrders=new Set();
+const shownCodePopupOrders=new Set();
+const shownPurchasePopupOrders=new Set();
 function showNumberPopup(order,mode="purchase"){
  if(!order)return;
  document.getElementById("bjverify-number-popup")?.remove();
