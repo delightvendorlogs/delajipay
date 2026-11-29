@@ -97,7 +97,7 @@ async function loadServiceList(){
  const box=$("service-list");box.replaceChildren();
  if(!services.length){const empty=document.createElement("div");empty.className="app-empty";empty.textContent="No live services were returned for this country. Check provider inventory and credentials.";box.append(empty);return;}
  for(const service of services){
-  const row=document.createElement("article");row.className="board-item";
+  const row=document.createElement("article");row.className="board-item";row.dataset.search=(String(service.name||"")+" "+String(service.code||"")).toLocaleLowerCase();
   const detail=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small"),state=document.createElement("span");
   name.textContent=service.name;meta.textContent="Service code: "+service.code;state.className="board-status "+(service.is_active===false?"off":"on");state.textContent=service.is_active===false?"Disabled":"Enabled";
   detail.append(name,meta);
@@ -176,6 +176,7 @@ $("save-server-settings").addEventListener("click",async()=>{
 });
 $("service-server").addEventListener("change",async()=>{try{await loadCountries(serverKeyFrom("service-server"),$("service-country"));await loadServiceList();}catch(e){note(e.message,"error");}});
 $("service-country").addEventListener("change",()=>loadServiceList().catch(e=>note(e.message,"error")));
+$("service-filter").addEventListener("input",()=>{const q=$("service-filter").value.trim().toLocaleLowerCase();$("service-list").querySelectorAll(".board-item").forEach(row=>{row.hidden=!!q&&!row.dataset.search.includes(q);});});
 $("load-services").addEventListener("click",()=>loadServiceList().catch(e=>note(e.message,"error")));
 $("price-server").addEventListener("change",async()=>{try{await loadCountries(serverKeyFrom("price-server"),$("price-country"));await loadPricingServices();}catch(e){note(e.message,"error");}});
 $("price-country").addEventListener("change",()=>loadPricingServices().catch(e=>note(e.message,"error")));
