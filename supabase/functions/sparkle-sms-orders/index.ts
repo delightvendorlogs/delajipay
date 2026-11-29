@@ -216,9 +216,9 @@ async function resolveServiceRef(token:string,catalogue:string,country:string){
  if(!data||data.country!==country||!data.code||!data.name||!Number.isFinite(Number(data.issued)))throw new Error("Please refresh the service list and choose again.");
  const expected=catalogue==="usa"&&country==="US"?"textverified":catalogue==="all"&&data.provider==="smsbower"?"smsbower":catalogue==="all"&&country==="US"?"fetchsms":catalogue==="all"?"virtualsms":"";
  if(!expected||data.provider!==expected)throw new Error("That service is not available in this destination.");
- return {provider:expected,code:String(data.code),name:String(data.name)};
+ return {provider:expected,code:String(data.code),name:String(data.name),icon:String(data.icon||"")};
 }
-function customerOrder(order:any){return {id:order.id,country_name:order.country_name,service_name:order.service_name,phone_number:order.phone_number,customer_price_kobo:order.customer_price_kobo,status:order.status,otp_code:order.otp_code,sms_text:order.sms_text,expires_at:order.expires_at,code_received_at:order.code_received_at,created_at:order.created_at};}
+function customerOrder(order:any){return {id:order.id,country_iso:order.country_iso,country_name:order.country_name,service_name:order.service_name,service_icon:order.service_icon||null,phone_number:order.phone_number,customer_price_kobo:order.customer_price_kobo,status:order.status,otp_code:order.otp_code,sms_text:order.sms_text,expires_at:order.expires_at,code_received_at:order.code_received_at,created_at:order.created_at};}
 async function actionQuote(body:any){
  const catalogue=str(body?.catalogue).toLowerCase(),country=str(body?.country_iso).toUpperCase();
  const service=await resolveServiceRef(str(body?.service_ref),catalogue,country);
@@ -245,7 +245,7 @@ async function actionBuy(body:any,userId:string,req:Request){
  if(provider==="textverified"&&!providerOrderId){const selfLink=str(providerData?.href,providerData?.links?.self?.href);if(selfLink){try{const linkUrl=new URL(selfLink);if(linkUrl.hostname==="www.textverified.com"){const details=await tvRequest(linkUrl.pathname+linkUrl.search);providerOrderId=getProviderId(details,provider);phone=phone||getPhone(details);expiry=expiry||getExpiry(details);}}catch(error){console.error("Reservation detail lookup failed:",String(error));}}}
  if(provider==="smsbower"&&providerOrderId){try{await smsBowerRequest({action:"setStatus",status:1,id:providerOrderId});}catch(error){console.warn("SMSBower activation status update deferred:",error instanceof Error?error.message:String(error));}}
  if(!providerOrderId){await updateOrder(orderId,{status:"unknown",provider_state:"provider_order_id_missing",provider_payload:{response_received:true}});return json({success:true,pending:true,order_id:orderId,message:"Your number request is awaiting confirmation. Please do not purchase again."},202);}
- const order=await updateOrder(orderId,{provider_order_id:providerOrderId,phone_number:phone||null,expires_at:expiry,status:phone?"waiting":"unknown",provider_state:phone?"waiting":"number_pending_confirmation",provider_cost_kobo:q.providerCostKobo,provider_payload:{response_received:true}});
+ const order=await updateOrder(orderId,{provider_order_id:providerOrderId,phone_number:phone||null,expires_at:expiry,status:phone?"waiting":"unknown",provider_state:phone?"waiting":"number_pending_confirmation",provider_cost_kobo:q.providerCostKobo,service_icon:service.icon||null,provider_payload:{response_received:true}});
  return json({success:true,order:customerOrder(order)});
 }
 async function actionStatus(orderId:string,userId:string){
@@ -320,7 +320,7 @@ Deno.serve(async(req:Request)=>{
     const user=await getUser(req),body=await req.json().catch(()=>({})),action=str(body?.action).toLowerCase();
     if(action==="admin-orders"){
       if(user.app_metadata?.role!=="admin")return json({success:false,error:"Administrator access is required."},403);
-      const {data,error}=await admin.from("sparkle_sms_orders").select("id,user_id,provider_key,country_iso,country_name,service_name,provider_order_id,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").order("created_at",{ascending:false}).limit(200);
+      const {data,error}=await admin.from("sparkle_sms_orders").select("id,user_id,provider_key,country_iso,country_name,service_name,service_icon,provider_order_id,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").order("created_at",{ascending:false}).limit(200);
       if(error)throw new Error("Unable to load SMS orders.");
       return json({success:true,orders:data||[]});
     }
