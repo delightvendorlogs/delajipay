@@ -1,6 +1,7 @@
 const adminLinks=[["admin.html","Overview"],["admin-customers.html","Customers"],["admin-wallets.html","Wallets"],["admin-sms-orders.html","SMS orders"],["admin-sms-board.html","SMS board management"],["admin-providers.html","Providers"],["admin-pricing.html","SMS pricing"],["admin-settings.html","Platform settings"],["admin-support.html","Support inbox"],["admin-notifications.html","Notifications"]];
 const header=document.querySelector(".topbar,.app-header");
 if(header&&!header.querySelector(".admin-nav-menu")){
+ header.classList.add("admin-menu-host");
  const details=document.createElement("details");details.className="admin-nav-menu";
  const summary=document.createElement("summary");summary.textContent="Admin menu";
  const panel=document.createElement("nav");panel.className="admin-nav-menu-panel";panel.setAttribute("aria-label","Administrator pages");
