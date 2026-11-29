@@ -10,7 +10,7 @@ let activeEngine="1";
 
 
 const money=kobo=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(kobo||0)/100);
-const shownCodePopupOrders=new Set();
+const shownCodePopupOrders=new Set();\nconst shownPurchasePopupOrders=new Set();
 function showNumberPopup(order,mode="purchase"){
  if(!order)return;
  document.getElementById("bjverify-number-popup")?.remove();
@@ -269,7 +269,7 @@ function renderSelectedService(){
    buy.onclick=async()=>{
     if(!await askConfirm({title:"Confirm number purchase",message:"Get a "+selectedCountryName+" number for "+service.name+" at "+money(quote.customer_price_kobo)+"?",note:"Your wallet will only be charged if the provider confirms the order.",confirmText:"Continue to buy"}))return;
     buy.disabled=true;buy.textContent="Processing…";
-    try{const purchase=await invokeOrder({action:"purchase",catalogue:activeCatalog,country_iso:selectedCountry,country_name:selectedCountryName,service_ref:service.ref,pool_id:selectedPoolId,engine:activeEngine},{"Idempotency-Key":crypto.randomUUID()});result.textContent=purchase.order?.phone_number?"Your number: "+purchase.order.phone_number:"Your number request is being confirmed.";showNumberPopup(purchase.order||{country_iso:selectedCountry,country_name:selectedCountryName,service_name:service.name,service_icon:service.icon,status:"waiting",phone_number:null});buy.textContent="Open SMS inbox";buy.disabled=false;buy.onclick=()=>location.href="inbox.html";}
+    try{const purchase=await invokeOrder({action:"purchase",catalogue:activeCatalog,country_iso:selectedCountry,country_name:selectedCountryName,service_ref:service.ref,pool_id:selectedPoolId,engine:activeEngine},{"Idempotency-Key":crypto.randomUUID()});result.textContent=purchase.order?.phone_number?"Your number: "+purchase.order.phone_number:"Your number request is being confirmed.";const purchasedOrder=purchase.order||{country_iso:selectedCountry,country_name:selectedCountryName,service_name:service.name,service_icon:service.icon,status:"waiting",phone_number:null};if(purchasedOrder.id)shownPurchasePopupOrders.add(purchasedOrder.id);if(purchasedOrder.otp_code||purchasedOrder.sms_text)shownCodePopupOrders.add(purchasedOrder.id);showNumberPopup(purchasedOrder);buy.textContent="Open SMS inbox";buy.disabled=false;buy.onclick=()=>location.href="inbox.html";}
     catch(error){result.textContent=safeCustomerError(error);buy.disabled=false;buy.textContent="Try again";}
    };
   }catch(error){result.textContent=safeCustomerError(error);}
@@ -506,4 +506,21 @@ async function loadDashboardSmsOrders(){
   }
  }catch(error){note(box,"Your number activity could not be loaded. Please refresh to try again.");console.warn("BJVERIFY dashboard number activity:",error);}
 }
+
 if(document.querySelector("#dashboard-sms-orders"))void loadDashboardSmsOrders();
+async function watchLiveSmsOrderUpdates(){
+ try{
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)return;
+  supabase.channel("bjverify-live-sms-orders-"+user.id)
+   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"sparkle_sms_orders",filter:"user_id=eq."+user.id},payload=>{
+    const order=payload.new||{};
+    if(order.otp_code||order.sms_text){
+     if(!shownCodePopupOrders.has(order.id)){shownCodePopupOrders.add(order.id);showNumberPopup(order,"code");}
+    }else if(order.phone_number&&!shownPurchasePopupOrders.has(order.id)){
+     shownPurchasePopupOrders.add(order.id);showNumberPopup(order,"purchase");
+    }
+   }).subscribe();
+ }catch(error){console.warn("BJVERIFY live SMS updates are unavailable:",error);}
+}
+void watchLiveSmsOrderUpdates();
