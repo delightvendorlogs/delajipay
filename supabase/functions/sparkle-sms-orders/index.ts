@@ -188,13 +188,19 @@ async function quote(provider:string,country:string,service:string,serviceName:s
   }
   throw new Error("Unknown provider.");
 }
-function getProviderId(data:any,provider:string){
-  if(provider==="smsbower")return str(data?.activationId,data?.activation_id,data?.id);
-  if(provider==="textverified")return str(data?.id,data?.verificationId,data?.verification_id,data?.data?.id,data?.data?.verificationId);
-  return str(data?.id,data?.order_id,data?.verification_id,data?.data?.id,data?.data?.order_id);
+function findNestedValue(root:any,keys:RegExp):string{
+ const seen=new Set<object>(),stack=[root];
+ while(stack.length){const v=stack.pop();if(!v||typeof v!=="object"||seen.has(v))continue;seen.add(v);
+  for(const [k,x] of Object.entries(v)){if(keys.test(k)&&(typeof x==="string"||typeof x==="number")&&String(x).trim())return String(x).trim();if(x&&typeof x==="object")stack.push(x);}
+ }return "";
 }
-function getPhone(data:any){return str(data?.phoneNumber,data?.phone_number,data?.number,data?.phone_number,data?.phoneNumber,data?.phone,data?.data?.number,data?.data?.phone_number,data?.data?.phoneNumber,data?.data?.phone);}
-function getExpiry(data:any){const raw=str(data?.expires_at,data?.expiresAt,data?.expiry,data?.expires,data?.data?.expires_at);if(!raw)return null;const d=new Date(raw);return Number.isFinite(d.getTime())?d.toISOString():null;}
+function getProviderId(data:any,provider:string){
+ if(provider==="smsbower")return str(data?.activationId,data?.activation_id,data?.id);
+ if(provider==="textverified")return str(data?.id,data?.verificationId,data?.verification_id,data?.reservationId,data?.reservation_id,findNestedValue(data,/^(id|verificationId|verification_id|reservationId|reservation_id)$/i));
+ return str(data?.id,data?.order_id,data?.verification_id,data?.data?.id,data?.data?.order_id,findNestedValue(data,/^(orderId|order_id|verificationId|verification_id)$/i));
+}
+function getPhone(data:any){return str(data?.phoneNumber,data?.phone_number,data?.number,data?.phone,data?.formattedNumber,data?.formatted_number,data?.data?.number,data?.data?.phoneNumber,data?.data?.phone_number,findNestedValue(data,/^(number|phone|phoneNumber|phone_number|formattedNumber|formatted_number)$/i));}
+function getExpiry(data:any){const raw=str(data?.expires_at,data?.expiresAt,data?.endsAt,data?.expiry,data?.expires,data?.data?.expires_at,data?.data?.endsAt,findNestedValue(data,/^(expiresAt|expires_at|endsAt|ends_at)$/i));if(!raw)return null;const d=new Date(raw);return Number.isFinite(d.getTime())?d.toISOString():null;}
 function findCode(root:any):string{
   const seen=new Set<object>(),stack=[root];
   while(stack.length){const v=stack.pop();if(!v||typeof v!=="object"||seen.has(v))continue;seen.add(v);
@@ -233,6 +239,24 @@ async function refund(orderId:string,finalStatus:string,reason:string){
   const {data,error}=await admin.rpc("sparkle_refund_sms_order",{p_order_id:orderId,p_final_status:finalStatus,p_reason:reason});
   if(error)throw new Error("The provider order ended, but its wallet refund needs review.");
   return data;
+}
+async function recoverTextVerifiedOrder(order:any){
+ if(order.provider_key!=="textverified"||order.provider_order_id)return order;
+ const listed=await tvRequest("/verifications");
+ const candidates:any[]=[];const seen=new Set<object>(),stack=[listed];
+ while(stack.length){const item=stack.pop();if(!item||typeof item!=="object"||seen.has(item))continue;seen.add(item);
+  const id=getProviderId(item,"textverified"),phone=getPhone(item),service=str(item?.serviceName,item?.service_name,item?.service,item?.name).toLowerCase();
+  if(id&&phone&&service===str(order.service_name).toLowerCase())candidates.push(item);
+  for(const value of Object.values(item))if(value&&typeof value==="object")stack.push(value);
+ }
+ const created=new Date(order.created_at).getTime();
+ const recent=candidates.filter(item=>{const stamp=Date.parse(str(item?.createdAt,item?.created_at));return Number.isFinite(stamp)&&Math.abs(stamp-created)<=15*60*1000;});
+ if(recent.length!==1)return order;
+ const match=recent[0],id=getProviderId(match,"textverified");
+ const details=await tvRequest("/verifications/"+encodeURIComponent(id));
+ const resolvedId=getProviderId(details,"textverified")||id,phone=getPhone(details)||getPhone(match);
+ if(!resolvedId||!phone)return order;
+ return await updateOrder(order.id,{provider_order_id:resolvedId,phone_number:phone,expires_at:getExpiry(details)||getExpiry(match)||order.expires_at,status:"waiting",provider_state:str(details?.state,details?.status,match?.state,match?.status,"waiting"),provider_payload:{response_received:true,recovered_from_provider_list:true}});
 }
 async function providerStatus(order:any){
   const id=encodeURIComponent(str(order.provider_order_id));
@@ -365,8 +389,9 @@ async function actionBuy(body:any,userId:string,req:Request){
  return json({success:true,order:customerOrder(order)});
 }
 async function actionStatus(orderId:string,userId:string){
-  const order=await ownOrder(orderId,userId);
+  let order=await ownOrder(orderId,userId);
   if(["refunded","failed","expired","cancelled"].includes(order.status))return json({success:true,order:customerOrder(order)});
+  if(!order.provider_order_id&&order.provider_key==="textverified"){try{order=await recoverTextVerifiedOrder(order);}catch(error){console.warn("TextVerified order recovery deferred:",error instanceof Error?error.message:"unknown error");}}
   if(!order.provider_order_id)return json({success:true,pending:true,order:customerOrder(order)});
   const result=await providerStatus(order);
   const sms=findSms(result)||findSms(result?.sms_result);
@@ -399,10 +424,11 @@ async function actionStatus(orderId:string,userId:string){
   return json({success:true,order:customerOrder(updated),pending:true});
 }
 async function actionCancel(orderId:string,userId:string){
-  const order=await ownOrder(orderId,userId);
+  let order=await ownOrder(orderId,userId);
   if(order.otp_code||order.status==="received")return json({success:false,error:"A message has already arrived. This order cannot be cancelled or refunded."},409);
   if(order.status==="refunded")return json({success:true,order:customerOrder(order),refunded:true});
-  if(!order.provider_order_id)return json({success:false,error:"The provider has not confirmed a number for this request yet. Please refresh or contact support."},409);
+  if(!order.provider_order_id&&order.provider_key==="textverified"){try{order=await recoverTextVerifiedOrder(order);}catch(error){console.warn("TextVerified cancellation recovery deferred:",error instanceof Error?error.message:"unknown error");}}
+  if(!order.provider_order_id)return json({success:false,error:"We are still retrieving the number from TextVerified. Refresh the order in a moment; do not purchase again."},409);
   const id=encodeURIComponent(order.provider_order_id);
   try{
     if(order.provider_key==="fetchsms")await fetchRequest("/verifications/"+id+"/cancel",{method:"POST"},true);
