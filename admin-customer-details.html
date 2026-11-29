@@ -7,6 +7,25 @@
 <section class="panel"><h2>Customer profile</h2><div class="detail-meta" id="customer-profile"><div>Loading profile…</div></div></section>
 <div class="detail-grid"><article class="detail-card"><small>Main wallet balance</small><strong id="main-balance">—</strong></article><article class="detail-card"><small>Wallet transactions</small><strong id="transaction-count">—</strong></article><article class="detail-card"><small>Purchases / orders</small><strong id="purchase-count">—</strong></article></div>
 <section class="panel detail-section"><h2>Main wallet</h2><p class="muted">Balance is calculated from posted wallet ledger entries (credits minus debits).</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Wallet ID</th><th>Currency</th><th>Created</th><th>Ledger balance</th></tr></thead><tbody id="wallet-body"><tr><td>Loading…</td></tr></tbody></table></div></section>
+<section class="panel detail-section">
+<h2>Customer account actions</h2>
+<div class="detail-meta" style="align-items:start">
+<form id="admin-wallet-adjust-form" class="detail-section" style="display:grid;gap:10px">
+<strong>Credit or deduct wallet</strong>
+<label>Action<select id="wallet-adjust-direction"><option value="credit">Add money (credit)</option><option value="debit">Deduct money (debit)</option></select></label>
+<label>Amount (₦)<input id="wallet-adjust-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500"></label>
+<label>Reason<input id="wallet-adjust-reason" type="text" maxlength="240" required placeholder="Reason for this adjustment"></label>
+<button class="btn" type="submit">Apply wallet adjustment</button>
+</form>
+<form id="admin-customer-notify-form" class="detail-section" style="display:grid;gap:10px">
+<strong>Send a notification to this customer</strong>
+<label>Title<input id="customer-notify-title" type="text" maxlength="140" required placeholder="Notification title"></label>
+<label>Message<textarea id="customer-notify-body" maxlength="1200" required placeholder="Write the message…"></textarea></label>
+<label>Category<select id="customer-notify-category"><option value="announcement">Announcement</option><option value="account">Account update</option><option value="support">Support</option><option value="promotion">Promotion</option></select></label>
+<button class="btn secondary" type="submit">Send notification</button>
+</form>
+</div>
+</section>
 <section class="panel detail-section"><h2>Customer transactions</h2><p class="muted">Wallet credits, debits, reversals and funding records.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Type</th><th>Amount</th><th>Status</th><th>Reference / details</th><th>Date</th></tr></thead><tbody id="transactions-body"><tr><td>Loading…</td></tr></tbody></table></div></section>
 <section class="panel detail-section"><h2>Purchases and service orders</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Service</th><th>Amount paid</th><th>Status</th><th>Customer reference</th><th>Recipient / details</th><th>Date</th></tr></thead><tbody id="orders-body"><tr><td>Loading…</td></tr></tbody></table></div></section>
 </main><footer class="footer">DelajiPay administration</footer>
@@ -51,5 +70,24 @@ async function load(){
  if(!orders.length)empty(orderBody,6,"No purchases or service orders found.");
  else orders.forEach(x=>row(orderBody,[x.service_code,money(x.amount_kobo),x.status,x.customer_reference||x.provider_reference||x.id,typeof x.recipient==="object"?JSON.stringify(x.recipient):x.recipient,date(x.created_at)]));
 }
+
+$("admin-wallet-adjust-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.currentTarget.querySelector("button");
+ const amount=Number($("wallet-adjust-amount").value),reason=$("wallet-adjust-reason").value.trim(),direction=$("wallet-adjust-direction").value;
+ if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){note("Enter a valid amount in naira.");return;}
+ button.disabled=true;button.textContent="Applying…";
+ try{const {data,error}=await supabase.rpc("admin_adjust_customer_wallet",{p_user_id:id,p_amount_kobo:Math.round(amount*100),p_direction:direction,p_reason:reason});if(error)throw error;if(!data?.ok)throw new Error("Wallet adjustment was not completed.");
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent=(direction==="credit"?"Wallet credited. ":"Wallet debited. ")+"New balance: "+money(data.balance_kobo);event.currentTarget.reset();await load();
+ }catch(error){note(error.message||"Could not adjust this wallet.");}
+ finally{button.disabled=false;button.textContent="Apply wallet adjustment";}
+});
+$("admin-customer-notify-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;button.textContent="Sending…";
+ try{const payload={user_id:id,title:$("customer-notify-title").value.trim(),body:$("customer-notify-body").value.trim(),category:$("customer-notify-category").value};
+  const {error}=await supabase.from("notifications").insert(payload);if(error)throw error;
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Notification sent to this customer.";event.currentTarget.reset();
+ }catch(error){note(error.message||"Could not send the customer notification.");}
+ finally{button.disabled=false;button.textContent="Send notification";}
+});
 load().catch(error=>{console.error(error);note(error.message||"Unable to load this customer's account details. Check administrator permissions.");});
 </script><script type="module" src="admin-nav.js?v=admin-nav-v2-20261127"></script></body></html>
