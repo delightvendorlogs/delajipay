@@ -42,16 +42,17 @@ const empty=(body,n,message)=>{body.replaceChildren();const tr=document.createEl
 function note(message){const n=$("admin-page-message");n.hidden=false;n.textContent=message;n.dataset.kind="error";}
 async function load(){
  if(!id){note("Customer ID is missing from the page link.");return;}
- const [p,w,l,f,o]=await Promise.all([
+ const [p,w,l,f,o,sms]=await Promise.all([
   supabase.from("profiles").select("id,full_name,phone,referral_code,referred_by,created_at,updated_at,deleted_at").eq("id",id).maybeSingle(),
   supabase.from("wallets").select("id,user_id,currency,created_at").eq("user_id",id).order("created_at",{ascending:false}),
   supabase.from("wallet_ledger").select("id,wallet_id,entry_type,amount_kobo,reference,description,status,related_entry_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(1000),
   supabase.from("funding_transactions").select("id,amount_kobo,currency,gateway,gateway_reference,status,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(500),
-  supabase.from("service_orders").select("id,service_code,amount_kobo,currency,customer_reference,provider_reference,status,recipient,created_at,updated_at").eq("user_id",id).order("created_at",{ascending:false}).limit(500)
+  supabase.from("service_orders").select("id,service_code,amount_kobo,currency,customer_reference,provider_reference,status,recipient,created_at,updated_at").eq("user_id",id).order("created_at",{ascending:false}).limit(500),
+  supabase.from("sparkle_sms_orders").select("id,country_iso,country_name,service_name,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(500)
  ]);
- for(const result of [p,w,l,f,o])if(result.error)throw result.error;
+ for(const result of [p,w,l,f,o,sms])if(result.error)throw result.error;
  if(!p.data){$("customer-title").textContent="Customer not found";note("No customer profile was found for this account.");return;}
- const profile=p.data,ledger=l.data||[],funds=f.data||[],orders=o.data||[];
+ const profile=p.data,ledger=l.data||[],funds=f.data||[],orders=o.data||[],smsOrders=sms.data||[];
  $("customer-title").textContent=profile.full_name||"Unnamed customer";
  $("customer-subtitle").textContent=profile.phone||"Customer account details";
  const fields=[["Customer ID",profile.id],["Phone",profile.phone],["Referral code",profile.referral_code],["Referred by",profile.referred_by],["Joined",date(profile.created_at)],["Last profile update",date(profile.updated_at)],["Account status",profile.deleted_at?"Deleted / access disabled":"Active"]];
@@ -65,7 +66,7 @@ async function load(){
   return sum;
  },0);
  const balance=balanceOf(posted);
- $("main-balance").textContent=money(balance);$("transaction-count").textContent=String(ledger.length+funds.length);$("purchase-count").textContent=String(orders.length);
+ $("main-balance").textContent=money(balance);$("transaction-count").textContent=String(ledger.length+funds.length);$("purchase-count").textContent=String(orders.length+smsOrders.length);
  const walletBody=$("wallet-body");walletBody.replaceChildren();
  if(!(w.data||[]).length)empty(walletBody,4,"No wallet account found.");
  else (w.data||[]).forEach(wallet=>{const walletLedger=posted.filter(x=>x.wallet_id===wallet.id);const bal=balanceOf(walletLedger);row(walletBody,[wallet.id,wallet.currency||"NGN",date(wallet.created_at),money(bal)]);});
@@ -74,8 +75,9 @@ async function load(){
  if(!transactions.length)empty(txBody,5,"No wallet transactions found.");
  else transactions.forEach(x=>row(txBody,[x.type,money(x.amount_kobo),x.status,x.detail,date(x.created_at)]));
  const orderBody=$("orders-body");orderBody.replaceChildren();
- if(!orders.length)empty(orderBody,6,"No purchases or service orders found.");
- else orders.forEach(x=>row(orderBody,[x.service_code,money(x.amount_kobo),x.status,x.customer_reference||x.provider_reference||x.id,typeof x.recipient==="object"?JSON.stringify(x.recipient):x.recipient,date(x.created_at)]));
+ if(!orders.length&&!smsOrders.length)empty(orderBody,6,"No purchases or service orders found.");
+ orders.forEach(x=>row(orderBody,[x.service_code,money(x.amount_kobo),x.status,x.customer_reference||x.provider_reference||x.id,typeof x.recipient==="object"?JSON.stringify(x.recipient):x.recipient,date(x.created_at)]));
+ smsOrders.forEach(x=>row(orderBody,[(x.service_name||"Virtual number")+" · "+(x.country_name||x.country_iso),money(x.customer_price_kobo),x.status,x.id,[x.phone_number||"Number pending",x.otp_code?"Code: "+x.otp_code:"",x.sms_text||""].filter(Boolean).join(" · "),date(x.created_at)]));
 }
 
 $("admin-wallet-adjust-form").addEventListener("submit",async event=>{
