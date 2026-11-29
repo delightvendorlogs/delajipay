@@ -308,14 +308,18 @@ async function adminBoardAction(action:string,body:any,user:any){
   const resolved=await resolveServiceRef(serviceRef,"all",countryIso);
   if(resolved.provider!=="smsbower")return json({success:false,error:"Pools are only available for Server 2."},400);
   const [serviceCode,countryId]=resolved.code.split("|");
-  const q=await quote("smsbower",countryIso,resolved.code,resolved.name);
+  const [rawPrices,fx]=await Promise.all([smsBowerRequest({action:"getPricesV3",country:countryId,service:serviceCode}),fxRate()]);
+  const countryBranch=rawPrices?.[String(countryId)]??rawPrices?.[String(countryId).toLowerCase()];
+  const serviceBranch=countryBranch?.[String(serviceCode)]??countryBranch?.[String(serviceCode).toLowerCase()];
+  const allPools=smsPrices(serviceBranch??(countryBranch?{}:rawPrices));
+  const serverRule=await pricingRule("smsbower",countryIso,serviceCode);
   const max=Math.max(1,Math.min(100,Number(config.servers?.server2?.max_pools)||100));
-  const pools=(q.pools||[]).map((pool:any,index:number)=>{
+  const pools=allPools.map((pool:any,index:number)=>{
    const key="server2|"+countryIso+"|"+serviceCode+"|"+pool.id;
-   const pricing=config.pool_pricing?.[key]||config.server_pricing?.["server2|"+countryIso+"|"+serviceCode]||null;
-   const fx=num(q.fx,0),base=Math.ceil(num(pool.providerUsd)*fx*100);
+   const pricing=config.pool_pricing?.[key]||serverRule||config.server_pricing?.["server2|"+countryIso+"|"+serviceCode]||null;
+   const base=Math.ceil(num(pool.cost)*fx*100);
    const price=pricing?.pricing_mode==="fixed"&&pricing.fixed_price_kobo?num(pricing.fixed_price_kobo):Math.ceil(base*(1+num(pricing?.markup_percent,100)/100));
-   return {id:String(pool.id),label:config.pool_tiers?.[key]||("Pool "+(index+1)),tier:config.pool_tiers?.[key]||"",stock:pool.stock,provider_cost_usd:pool.providerUsd,customer_price_kobo:price,enabled:config.pools?.[key]!==false,within_display_limit:index<max};
+   return {id:String(pool.id),label:config.pool_tiers?.[key]||("Pool "+(index+1)),tier:config.pool_tiers?.[key]||"",stock:pool.stock,provider_cost_usd:pool.cost,customer_price_kobo:price,enabled:config.pools?.[key]!==false,within_display_limit:index<max};
   });
   const sorted=[...pools].sort((a:any,b:any)=>{const pref=str(config.preferred_tiers?.["server2|"+countryIso+"|"+serviceCode]);return pref&&a.tier===pref?-1:pref&&b.tier===pref?1:0;});
   return json({success:true,pools:sorted});
