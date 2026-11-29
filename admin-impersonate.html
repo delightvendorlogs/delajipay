@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091326"><title>Opening customer account · BJVERIFY</title><link rel="stylesheet" href="sparkle-app.css?v=customer-header-menu-v3-20261128"></head>
+<body class="bjverify-app"><main class="app-wrap" style="max-width:520px;padding-top:12vh"><section class="app-panel" style="text-align:center"><div class="app-eyebrow">SECURE ADMIN SESSION</div><h1 style="font:800 26px Manrope">Opening customer account</h1><p id="impersonation-status" class="app-panel-intro">Preparing a separate customer session…</p></section></main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.81.1";
+const status=document.getElementById("impersonation-status");
+const params=new URLSearchParams(location.search);
+const tokenHash=params.get("token_hash");
+if(params.get("admin_view")!=="1"||!tokenHash){status.textContent="This secure sign-in link is incomplete. Return to the admin customer page and try again.";throw new Error("Missing one-time sign-in token.");}
+sessionStorage.setItem("bjverify-admin-impersonation","1");
+const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"bjverify-admin-impersonation-auth-token"}});
+const {error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:"email"});
+if(error){status.textContent="The one-time customer sign-in link expired or was already used. Return to the admin page and generate a new one.";sessionStorage.removeItem("bjverify-admin-impersonation");throw error;}
+status.textContent="Customer account opened. Redirecting to the dashboard…";
+location.replace("dashboard.html");
+</script></body></html>
