@@ -39,6 +39,7 @@ async function guardPage() {
 }
 
 await guardPage();
+void setupCustomerNotificationPopups();
 
 // A short, branded hand-off after successful authentication.
 if (window.location.pathname.endsWith("/welcome.html")) {
@@ -630,6 +631,28 @@ async function loadProfile() {
     showMessage("Your profile has been updated. Your name will appear across your BJVERIFY account.", "success");
     button.disabled = false; button.textContent = "Save profile details";
   });
+}
+
+
+async function setupCustomerNotificationPopups(){
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user||user.app_metadata?.role==="admin")return;
+ const style=document.createElement("style");
+ style.textContent=".bjverify-live-toast{position:fixed;right:16px;bottom:18px;z-index:9999;width:min(390px,calc(100vw - 32px));padding:14px 16px;border:1px solid #39718a;border-radius:14px;background:#102541;color:#eaf6ff;box-shadow:0 18px 48px #0009;display:grid;gap:5px;animation:bjToastIn .22s ease-out}.bjverify-live-toast strong{font-size:13px}.bjverify-live-toast span{font-size:11px;color:#c1d7e9;line-height:1.5}.bjverify-live-toast a{font-size:10px;color:#79e2f5;font-weight:800;text-decoration:none;margin-top:3px}@keyframes bjToastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}";
+ document.head.append(style);
+ let toast=null;
+ const show=payload=>{
+  if(toast)toast.remove();
+  toast=document.createElement("aside");toast.className="bjverify-live-toast";toast.setAttribute("role","status");
+  const title=document.createElement("strong");title.textContent=payload?.title||"Account update";
+  const body=document.createElement("span");body.textContent=payload?.body||"You have a new notification.";
+  const link=document.createElement("a");link.href="notifications.html";link.textContent="View notification";
+  toast.append(title,body,link);document.body.append(toast);
+  window.setTimeout(()=>{if(toast?.isConnected)toast.remove();toast=null;},9000);
+ };
+ supabase.channel("bjverify-customer-toast-"+user.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},event=>show(event.new))
+  .subscribe();
 }
 
 async function loadNotifications() {
