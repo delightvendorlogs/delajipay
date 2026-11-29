@@ -203,7 +203,7 @@ function getProviderId(data:any,provider:string){
 function getPhone(data:any){return str(data?.phoneNumber,data?.phone_number,data?.number,data?.phone,data?.formattedNumber,data?.formatted_number,data?.data?.number,data?.data?.phoneNumber,data?.data?.phone_number,findNestedValue(data,/^(number|phone|phoneNumber|phone_number|formattedNumber|formatted_number)$/i));}
 function normalizePhone(value:unknown,country:string):string{
  const raw=str(value);if(!raw)return "";
- const digits=raw.replace(/\\D/g,"");
+ const digits=raw.replace(/\D/g,"");
  if(raw.trim().startsWith("+"))return "+"+digits;
  if(raw.trim().startsWith("00"))return "+"+digits.slice(2);
  const region=str(country).toUpperCase();if(!digits||!region)return raw;
