@@ -494,54 +494,58 @@ async function loadTransactions() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   list.textContent = "Loading your transactions…";
-  const { data: rows, error } = await supabase.from("wallet_ledger")
-    .select("id,entry_type,amount_kobo,reference,description,status,created_at")
-    .eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
-  if (error) {
-    list.className = "empty";
-    list.textContent = "Your transactions could not be loaded. Please refresh and try again.";
-    return;
+  const [ledgerResult,fundingResult,smsResult,serviceResult] = await Promise.all([
+    supabase.from("wallet_ledger").select("id,entry_type,amount_kobo,reference,description,status,related_entry_id,metadata,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1000),
+    supabase.from("funding_transactions").select("id,amount_kobo,gateway,gateway_reference,status,credited_ledger_id,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500),
+    supabase.from("sparkle_sms_orders").select("id,service_name,country_name,phone_number,customer_price_kobo,status,debit_ledger_id,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500),
+    supabase.from("service_orders").select("id,service_code,amount_kobo,status,recipient,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500)
+  ]);
+  for(const result of [ledgerResult,fundingResult,smsResult,serviceResult]){
+    if(result.error){list.className="empty";list.textContent="Your transactions could not be loaded. Please refresh and try again.";return;}
   }
-  const search = document.querySelector("#transaction-search");
-  const filter = document.querySelector("#transaction-filter");
-  const render = () => {
-    const q = (search?.value || "").trim().toLowerCase();
-    const kind = filter?.value || "all";
-    const filtered = (rows || []).filter(row => {
-      const text = [row.description, row.reference, row.status, row.entry_type].join(" ").toLowerCase();
-      return (kind === "all" || row.entry_type === kind) && (!q || text.includes(q));
-    });
+  const ledger=ledgerResult.data||[],ledgerIds=new Set(ledger.map(row=>row.id)),ledgerById=new Map(ledger.map(row=>[row.id,row])),combined=[];
+  for(const row of ledger){
+    const reversal=row.entry_type==="reversal",original=reversal?ledgerById.get(row.related_entry_id):null;
+    const direction=reversal?(original?.entry_type==="debit"?"credit":"debit"):row.entry_type;
+    combined.push({id:row.id,kind:row.entry_type,direction,title:row.description||(row.entry_type==="credit"?"Wallet funding":row.entry_type==="debit"?"Wallet payment":"Wallet adjustment"),detail:row.reference||"Wallet ledger entry",reference:row.reference||"",status:row.status,amount_kobo:row.amount_kobo,created_at:row.created_at,url:"transaction-details.html?id="+encodeURIComponent(row.id)});
+  }
+  for(const row of fundingResult.data||[]){
+    if((row.credited_ledger_id&&ledgerIds.has(row.credited_ledger_id))||["success","successful"].includes(String(row.status||"").toLowerCase()))continue;
+    const state=String(row.status||"").toLowerCase();
+    combined.push({id:"fund-"+row.id,kind:["failed","cancelled","rejected"].includes(state)?"other":"credit",direction:"credit",title:"Wallet funding · "+(row.gateway||"Payment gateway"),detail:row.gateway_reference||"Funding record",reference:row.gateway_reference||"",status:row.status,amount_kobo:row.amount_kobo,created_at:row.created_at,url:"wallet-history.html"});
+  }
+  for(const row of smsResult.data||[]){
+    if(row.debit_ledger_id&&ledgerIds.has(row.debit_ledger_id))continue;
+    if(["cancelled","refunded","failed","expired"].includes(String(row.status||"").toLowerCase()))continue;
+    combined.push({id:"sms-"+row.id,kind:"debit",direction:"debit",title:(row.service_name||"Virtual number")+" · "+(row.country_name||"SMS number"),detail:(row.phone_number||"Number pending")+" · "+row.status,reference:row.id,status:row.status,amount_kobo:row.customer_price_kobo,created_at:row.created_at,url:"inbox.html"});
+  }
+  for(const row of serviceResult.data||[]){
+    const matched=ledger.some(entry=>entry.entry_type==="debit"&&(entry.reference===row.id||entry.metadata?.service_order_id===row.id));
+    if(matched||["failed","cancelled","refunded"].includes(String(row.status||"").toLowerCase()))continue;
+    const recipient=typeof row.recipient==="string"?row.recipient:JSON.stringify(row.recipient||{});
+    combined.push({id:"service-"+row.id,kind:"debit",direction:"debit",title:"Service purchase · "+(row.service_code||"Service"),detail:recipient+" · "+row.status,reference:row.id,status:row.status,amount_kobo:row.amount_kobo,created_at:row.created_at,url:"wallet-history.html"});
+  }
+  combined.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const search=document.querySelector("#transaction-search"),filter=document.querySelector("#transaction-filter");
+  const render=()=>{
+    const q=(search?.value||"").trim().toLowerCase(),kind=filter?.value||"all";
+    const filtered=combined.filter(row=>(kind==="all"||row.kind===kind)&&(!q||[row.title,row.detail,row.reference,row.status].join(" ").toLowerCase().includes(q)));
     list.replaceChildren();
-    if (!filtered.length) {
-      list.className = "empty";
-      list.textContent = rows?.length ? "No transactions match this search." : "Your wallet transactions will appear here after activity.";
-      return;
-    }
-    list.className = "transaction-list";
-    for (const row of filtered) {
-      const item = document.createElement("a");
-      item.className = "transaction-row transaction-" + String(row.entry_type || "other").toLowerCase();
-      item.href = "transaction-details.html?id=" + encodeURIComponent(row.id);
-      const left = document.createElement("div");
-      left.className = "transaction-main";
-      const title = document.createElement("strong");
-      title.textContent = row.description || (row.entry_type === "credit" ? "Wallet funding" : row.entry_type === "debit" ? "Wallet payment" : "Wallet adjustment");
-      const meta = document.createElement("span");
-      meta.textContent = dateNG(row.created_at) + " · " + safeText(row.reference);
-      const status = document.createElement("small");
-      status.className = "status-pill status-" + String(row.status || "pending").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-      status.textContent = safeText(row.status, "Pending");
-      left.append(title, meta, status);
-      const amount = document.createElement("b");
-      amount.className = row.entry_type === "debit" ? "amount-out" : "amount-in";
-      amount.textContent = (row.entry_type === "debit" ? "−" : "+") + moneyNGN(row.amount_kobo);
-      item.append(left, amount);
-      list.append(item);
+    if(!filtered.length){list.className="empty";list.textContent=combined.length?"No transactions match this search.":"Your wallet transactions will appear here after activity.";return;}
+    list.className="transaction-list";
+    for(const row of filtered){
+      const item=document.createElement("a");item.className="transaction-row transaction-"+String(row.kind||"other").toLowerCase();item.href=row.url;
+      const left=document.createElement("div");left.className="transaction-main";
+      const title=document.createElement("strong");title.textContent=row.title;
+      const meta=document.createElement("span");meta.textContent=dateNG(row.created_at)+" · "+safeText(row.detail);
+      const status=document.createElement("small");status.className="status-pill status-"+String(row.status||"pending").toLowerCase().replace(/[^a-z0-9_-]/g,"");status.textContent=safeText(row.status,"Pending");
+      left.append(title,meta,status);
+      const amount=document.createElement("b");amount.className=row.direction==="debit"?"amount-out":"amount-in";
+      amount.textContent=(row.direction==="debit"?"−":row.direction==="credit"?"+":"")+moneyNGN(row.amount_kobo);
+      item.append(left,amount);list.append(item);
     }
   };
-  search?.addEventListener("input", render);
-  filter?.addEventListener("change", render);
-  render();
+  search?.addEventListener("input",render);filter?.addEventListener("change",render);render();
 }
 
 async function loadTransactionDetails() {
