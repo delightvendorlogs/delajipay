@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCountryCallingCode, parsePhoneNumberFromString } from "npm:libphonenumber-js@1.11.20/max";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -200,6 +201,20 @@ function getProviderId(data:any,provider:string){
  return str(data?.id,data?.order_id,data?.verification_id,data?.data?.id,data?.data?.order_id,findNestedValue(data,/^(orderId|order_id|verificationId|verification_id)$/i));
 }
 function getPhone(data:any){return str(data?.phoneNumber,data?.phone_number,data?.number,data?.phone,data?.formattedNumber,data?.formatted_number,data?.data?.number,data?.data?.phoneNumber,data?.data?.phone_number,findNestedValue(data,/^(number|phone|phoneNumber|phone_number|formattedNumber|formatted_number)$/i));}
+function normalizePhone(value:unknown,country:string):string{
+ const raw=str(value);if(!raw)return "";
+ const digits=raw.replace(/\\D/g,"");
+ if(raw.trim().startsWith("+"))return "+"+digits;
+ if(raw.trim().startsWith("00"))return "+"+digits.slice(2);
+ const region=str(country).toUpperCase();if(!digits||!region)return raw;
+ try{
+  const callingCode=getCountryCallingCode(region as any);
+  if(digits.startsWith(callingCode)&&digits.length>callingCode.length+5)return "+"+digits;
+  const parsed=parsePhoneNumberFromString(digits,region as any);
+  if(parsed&&parsed.isPossible())return parsed.number;
+ }catch{}
+ return raw;
+}
 function getExpiry(data:any){const raw=str(data?.expires_at,data?.expiresAt,data?.endsAt,data?.expiry,data?.expires,data?.data?.expires_at,data?.data?.endsAt,findNestedValue(data,/^(expiresAt|expires_at|endsAt|ends_at)$/i));if(!raw)return null;const d=new Date(raw);return Number.isFinite(d.getTime())?d.toISOString():null;}
 function findCode(root:any):string{
   const seen=new Set<object>(),stack=[root];
@@ -220,7 +235,7 @@ function findSms(root:any):string{
     for(const [k,x] of Object.entries(v)){if(/^(sms|message|body|text|content|message_body|sms_text)$/i.test(k)&&typeof x==="string"&&x.trim())return x.trim();if(x&&typeof x==="object")stack.push(x);}
   }return "";
 }
-function findState(data:any){return str(data?.status,data?.state,data?.data?.status,data?.order?.status,data?.verification?.status).toLowerCase();}
+function findState(data:any){return str(data?.status,data?.state,data?.order_status,data?.verification_status,data?.data?.status,data?.data?.state,data?.data?.order_status,data?.order?.status,data?.order?.state,data?.verification?.status).toLowerCase();}
 async function ownOrder(orderId:string,userId:string){
   const {data,error}=await admin.from("sparkle_sms_orders").select("*").eq("id",orderId).eq("user_id",userId).maybeSingle();
   if(error||!data)throw new Error("Order not found.");
@@ -265,7 +280,7 @@ async function recoverTextVerifiedOrder(order:any){
  const details=await tvRequest("/verifications/"+encodeURIComponent(id));
  const resolvedId=getProviderId(details,"textverified")||id,phone=getPhone(details)||getPhone(match);
  if(!resolvedId||!phone)return order;
- return await updateOrder(order.id,{provider_order_id:resolvedId,phone_number:phone,expires_at:getExpiry(details)||getExpiry(match)||order.expires_at,status:"waiting",provider_state:str(details?.state,details?.status,match?.state,match?.status,"waiting"),provider_payload:{response_received:true,recovered_from_provider_list:true}});
+ return await updateOrder(order.id,{provider_order_id:resolvedId,phone_number:normalizePhone(phone,order.country_iso),expires_at:getExpiry(details)||getExpiry(match)||order.expires_at,status:"waiting",provider_state:str(details?.state,details?.status,match?.state,match?.status,"waiting"),provider_payload:{response_received:true,recovered_from_provider_list:true}});
 }
 async function providerStatus(order:any){
   const id=encodeURIComponent(str(order.provider_order_id));
@@ -299,7 +314,7 @@ async function resolveServiceRef(token:string,catalogue:string,country:string){
  if(!expected||data.provider!==expected)throw new Error("That service is not available in this destination.");
  return {provider:expected,code:String(data.code),name:String(data.name),icon:String(data.icon||"")};
 }
-function customerOrder(order:any){return {id:order.id,country_iso:order.country_iso,country_name:order.country_name,service_name:order.service_name,service_icon:order.service_icon||null,phone_number:order.phone_number,customer_price_kobo:order.customer_price_kobo,status:order.status,otp_code:order.otp_code,sms_text:order.sms_text,expires_at:order.expires_at,code_received_at:order.code_received_at,created_at:order.created_at};}
+function customerOrder(order:any){return {id:order.id,country_iso:order.country_iso,country_name:order.country_name,service_name:order.service_name,service_icon:order.service_icon||null,phone_number:normalizePhone(order.phone_number,order.country_iso),customer_price_kobo:order.customer_price_kobo,status:order.status,otp_code:order.otp_code,sms_text:order.sms_text,expires_at:order.expires_at,code_received_at:order.code_received_at,created_at:order.created_at};}
 
 async function loadSmsBoardConfig(){
  const {data,error}=await admin.from("platform_settings").select("sms_board_config").eq("singleton",true).single();
@@ -390,9 +405,9 @@ async function actionBuy(body:any,userId:string,req:Request){
   else if(provider==="textverified")providerData=await tvRequest("/verifications",{method:"POST",headers:{"Idempotency-Key":idempotencyKey},body:JSON.stringify({serviceName,capability:"sms",numberType:"mobile",areaCodeSelectOption:[],carrierSelectOption:[]})});
   else if(provider==="smsbower"){const [smsService,countryId]=serviceCode.split("|");const raw=await smsBowerRequest({action:"getNumberV2",service:smsService,country:countryId,maxPrice:q.providerUsd,providerIds:q.providerId});if(typeof raw==="string"){const parts=raw.split(":");if(parts[0]!=="ACCESS_NUMBER"||parts.length<3){const code=raw.trim().toUpperCase();const unavailable=/^(NO_NUMBERS|NO_NUMBER|MAX_PRICE_EXCEEDED|NO_BALANCE|BAD_KEY|BAD_SERVICE|BAD_COUNTRY|ACCOUNT_BLOCKED)/.test(code);const failure=new Error(unavailable?code:"SMSBower could not complete this request.");if(unavailable)(failure as any).status=409;throw failure;}providerData={activationId:parts[1],phoneNumber:parts.slice(2).join(":")};}else{if(raw?.success===false||raw?.error)throw new Error(str(raw?.error,raw?.message,raw?.code,"Order cannot be served"));providerData=raw;}}else providerData=await virtualRequest("/customer/purchase",{method:"POST",body:JSON.stringify({service:serviceCode,country})});
  }catch(error){const status=num((error as any)?.status),kind=customerProviderError(error);if(kind==="insufficient_funds"){await discardUnfulfilledOrder(orderId,"Provider reported insufficient funds");return json({success:false,error:customerProviderErrorMessage(kind)},409);}if(kind==="out_of_stock"){await refund(orderId,"failed","Provider service is unavailable or out of stock");return json({success:false,error:customerProviderErrorMessage(kind),refunded:true},409);}if(status>=400&&status<500){await refund(orderId,"failed","Provider rejected number purchase");return json({success:false,error:"Order cannot be served right now. No number was issued. Please try again later.",refunded:true},409);}await updateOrder(orderId,{status:"unknown",provider_state:"provider_result_unconfirmed"});return json({success:true,pending:true,order_id:orderId,message:"Your number request is being checked. Please do not submit another purchase."},202);}
- let providerOrderId=getProviderId(providerData,provider),phone=getPhone(providerData),expiry=getExpiry(providerData);
- if(provider==="textverified"&&!providerOrderId){const selfLink=str(providerData?.href,providerData?.links?.self?.href,providerData?.data?.href,providerData?.data?.links?.self?.href,providerData?._links?.self?.href,findNestedValue(providerData,/^(href|url)$/i));if(selfLink){try{const linkUrl=new URL(selfLink,TEXTVERIFIED_BASE);if(["www.textverified.com","textverified.com"].includes(linkUrl.hostname)&&linkUrl.pathname.startsWith("/api/pub/v2/")){const details=await tvRequest(linkUrl.pathname+linkUrl.search);providerOrderId=getProviderId(details,provider);phone=phone||getPhone(details);expiry=expiry||getExpiry(details);}}catch(error){console.error("Reservation detail lookup failed:",error instanceof Error?error.message:"unknown error");}}}
- if(provider==="textverified"&&!providerOrderId){try{const recovered=await recoverTextVerifiedOrder(await ownOrder(orderId,userId));providerOrderId=recovered.provider_order_id||"";phone=phone||recovered.phone_number||"";expiry=expiry||recovered.expires_at||null;}catch(error){console.warn("TextVerified immediate number lookup deferred:",error instanceof Error?error.message:"unknown error");}}
+ let providerOrderId=getProviderId(providerData,provider),phone=normalizePhone(getPhone(providerData),country),expiry=getExpiry(providerData);
+ if(provider==="textverified"&&!providerOrderId){const selfLink=str(providerData?.href,providerData?.links?.self?.href,providerData?.data?.href,providerData?.data?.links?.self?.href,providerData?._links?.self?.href,findNestedValue(providerData,/^(href|url)$/i));if(selfLink){try{const linkUrl=new URL(selfLink,TEXTVERIFIED_BASE);if(["www.textverified.com","textverified.com"].includes(linkUrl.hostname)&&linkUrl.pathname.startsWith("/api/pub/v2/")){const details=await tvRequest(linkUrl.pathname+linkUrl.search);providerOrderId=getProviderId(details,provider);phone=phone||normalizePhone(getPhone(details),country);expiry=expiry||getExpiry(details);}}catch(error){console.error("Reservation detail lookup failed:",error instanceof Error?error.message:"unknown error");}}}
+ if(provider==="textverified"&&!providerOrderId){try{const recovered=await recoverTextVerifiedOrder(await ownOrder(orderId,userId));providerOrderId=recovered.provider_order_id||"";phone=phone||normalizePhone(recovered.phone_number,country)||"";expiry=expiry||recovered.expires_at||null;}catch(error){console.warn("TextVerified immediate number lookup deferred:",error instanceof Error?error.message:"unknown error");}}
  if(provider==="smsbower"&&providerOrderId){try{await smsBowerRequest({action:"setStatus",status:1,id:providerOrderId});}catch(error){console.warn("SMSBower activation status update deferred:",error instanceof Error?error.message:String(error));}}
  if(!providerOrderId){await updateOrder(orderId,{status:"unknown",provider_state:"provider_order_id_missing",provider_payload:{response_received:true}});return json({success:true,pending:true,order_id:orderId,message:"Your number request is awaiting confirmation. Please do not purchase again."},202);}
  const order=await updateOrder(orderId,{provider_order_id:providerOrderId,phone_number:phone||null,expires_at:expiry,status:phone?"waiting":"unknown",provider_state:phone?"waiting":"number_pending_confirmation",provider_cost_kobo:q.providerCostKobo,service_icon:service.icon||null,provider_payload:{response_received:true}});
@@ -408,7 +423,7 @@ async function actionStatus(orderId:string,userId:string){
   const code=findCode(result)||findCode(result?.sms_result)||extractCodeFromSms(sms);
   const state=findState(result);
   const expiry=getExpiry(result)||order.expires_at||null;
-  const phone=getPhone(result)||order.phone_number||null;
+  const phone=normalizePhone(getPhone(result)||order.phone_number,order.country_iso)||null;
   const now=new Date().toISOString();
   if(code||sms||/^(received|complete|completed|success|successful|verified|finished)$/.test(state)){
     const updated=await updateOrder(order.id,{status:"received",provider_state:state||"received",otp_code:code||order.otp_code,sms_text:sms||order.sms_text,phone_number:phone,code_received_at:order.code_received_at||now,expires_at:expiry});
@@ -440,11 +455,24 @@ async function actionCancel(orderId:string,userId:string){
   if(!order.provider_order_id&&order.provider_key==="textverified"){try{order=await recoverTextVerifiedOrder(order);}catch(error){console.warn("TextVerified cancellation recovery deferred:",error instanceof Error?error.message:"unknown error");}}
   if(!order.provider_order_id)return json({success:false,error:"We are still retrieving the number from TextVerified. Refresh the order in a moment; do not purchase again."},409);
   const id=encodeURIComponent(order.provider_order_id);
+  let cancellationResult:any=null;
   try{
-    if(order.provider_key==="fetchsms")await fetchRequest("/verifications/"+id+"/cancel",{method:"POST"},true);
-    else if(order.provider_key==="smsbower"){const result=await smsBowerRequest({action:"setStatus",status:8,id:order.provider_order_id});if(typeof result==="string"&&!/ACCESS_CANCEL|STATUS_CANCEL|ACCESS_RETRY|OK/i.test(result))throw new Error("Cancellation not confirmed.");}
-    else if(order.provider_key==="textverified")await tvRequest("/verifications/"+id+"/cancel",{method:"POST"});
-    else await virtualRequest("/customer/cancel/"+id,{method:"POST"});
+    if(order.provider_key==="fetchsms")cancellationResult=await fetchRequest("/verifications/"+id+"/cancel",{method:"POST"},true);
+    else if(order.provider_key==="smsbower"){cancellationResult=await smsBowerRequest({action:"setStatus",status:8,id:order.provider_order_id});if(typeof cancellationResult==="string"&&!/ACCESS_CANCEL|STATUS_CANCEL|ACCESS_RETRY|OK/i.test(cancellationResult))throw new Error("Cancellation not confirmed.");}
+    else if(order.provider_key==="textverified")cancellationResult=await tvRequest("/verifications/"+id+"/cancel",{method:"POST"});
+    else{
+      try{cancellationResult=await virtualRequest("/customer/cancel/"+id,{method:"POST"});}
+      catch(error){
+        if(num((error as any)?.status)!==425)throw error;
+        const elapsed=Date.now()-new Date(order.created_at).getTime();
+        const holdRemaining=Math.max(0,120000-(Number.isFinite(elapsed)?elapsed:120000));
+        const providerRemaining=num((error as any)?.data?.retry_after_seconds??(error as any)?.data?.retryAfterSeconds??(error as any)?.data?.seconds_remaining,0)*1000;
+        const waitMs=Math.max(holdRemaining,providerRemaining);
+        if(waitMs>25000)return json({success:true,pending:true,retry_after_seconds:Math.ceil(waitMs/1000),error:"VirtualSMS requires a 2-minute hold before cancellation. No refund has been processed; try cancelling again in about "+Math.ceil(waitMs/1000)+" seconds."},202);
+        await new Promise(resolve=>setTimeout(resolve,Math.max(1000,waitMs)+750));
+        cancellationResult=await virtualRequest("/customer/cancel/"+id,{method:"POST"});
+      }
+    }
   }catch(error){
     if(num((error as any)?.status)===409){
       const latest=await actionStatus(order.id,userId);
@@ -452,8 +480,15 @@ async function actionCancel(orderId:string,userId:string){
     }
     return json({success:true,pending:true,error:"Cancellation could not be confirmed. No refund has been processed yet."},202);
   }
-  const latest=await providerStatus(order);
-  const sms=findSms(latest),code=findCode(latest)||extractCodeFromSms(sms),state=findState(latest);
+  let latest:any;
+  try{latest=await providerStatus(order);}
+  catch(error){
+    if(/cancel/.test(findState(cancellationResult)))latest=cancellationResult;
+    else return json({success:true,pending:true,error:"The provider accepted the cancellation request, but its final status could not yet be confirmed. No refund has been processed yet."},202);
+  }
+  const sms=findSms(latest)||findSms(cancellationResult),code=findCode(latest)||findCode(cancellationResult)||extractCodeFromSms(sms);
+  const latestState=findState(latest),cancelState=findState(cancellationResult);
+  const state=/cancel/.test(latestState)?latestState:cancelState||latestState;
   if(code||sms||/complete|received|success|verified/.test(state)){
     const updated=await updateOrder(order.id,{status:"received",provider_state:state||"received",otp_code:code||null,sms_text:sms||null,code_received_at:new Date().toISOString()});
     if(code||sms)await saveMessage(updated,code,sms,str(latest?.sender,latest?.from));
@@ -475,7 +510,7 @@ Deno.serve(async(req:Request)=>{
       if(!(await hasAdminAccess(user)))return json({success:false,error:"Administrator access is required."},403);
       const {data,error}=await admin.from("sparkle_sms_orders").select("id,user_id,provider_key,country_iso,country_name,service_name,service_icon,provider_order_id,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").order("created_at",{ascending:false}).limit(200);
       if(error)throw new Error("Unable to load SMS orders.");
-      return json({success:true,orders:data||[]});
+      return json({success:true,orders:(data||[]).map((order:any)=>({...order,phone_number:normalizePhone(order.phone_number,order.country_iso)}))});
     }
     if(action==="pricing-list"||action==="pricing-save"){
       if(!(await hasAdminAccess(user)))return json({success:false,error:"Administrator access is required."},403);
