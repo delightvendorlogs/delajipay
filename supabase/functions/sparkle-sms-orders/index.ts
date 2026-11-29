@@ -160,6 +160,13 @@ function findCode(root:any):string{
     for(const [k,x] of Object.entries(v)){if(/^(code|otp|verificationcode|verification_code|smscode|sms_code)$/i.test(k)&&(typeof x==="string"||typeof x==="number")&&String(x).trim())return String(x).trim();if(x&&typeof x==="object")stack.push(x);}
   }return "";
 }
+function extractCodeFromSms(message:string):string{
+ const text=String(message||"");
+ const labelled=text.match(/(?:verification|security|one[- ]time|login|confirmation)?\s*(?:code|otp|pin)\s*(?:is|:|=|-)?\s*(\d{4,8})/i);
+ if(labelled?.[1])return labelled[1];
+ const matches=[...text.matchAll(/\b\d{4,8}\b/g)].map(x=>x[0]);
+ return matches.length===1?matches[0]:"";
+}
 function findSms(root:any):string{
   const seen=new Set<object>(),stack=[root];
   while(stack.length){const v=stack.pop();if(!v||typeof v!=="object"||seen.has(v))continue;seen.add(v);
@@ -253,8 +260,8 @@ async function actionStatus(orderId:string,userId:string){
   if(["refunded","failed","expired","cancelled"].includes(order.status))return json({success:true,order:customerOrder(order)});
   if(!order.provider_order_id)return json({success:true,pending:true,order:customerOrder(order)});
   const result=await providerStatus(order);
-  const code=findCode(result)||findCode(result?.sms_result);
   const sms=findSms(result)||findSms(result?.sms_result);
+  const code=findCode(result)||findCode(result?.sms_result)||extractCodeFromSms(sms);
   const state=findState(result);
   const expiry=getExpiry(result)||order.expires_at||null;
   const phone=getPhone(result)||order.phone_number||null;
@@ -301,7 +308,7 @@ async function actionCancel(orderId:string,userId:string){
     return json({success:true,pending:true,error:"Cancellation could not be confirmed. No refund has been processed yet."},202);
   }
   const latest=await providerStatus(order);
-  const code=findCode(latest),sms=findSms(latest),state=findState(latest);
+  const sms=findSms(latest),code=findCode(latest)||extractCodeFromSms(sms),state=findState(latest);
   if(code||sms||/complete|received|success|verified/.test(state)){
     const updated=await updateOrder(order.id,{status:"received",provider_state:state||"received",otp_code:code||null,sms_text:sms||null,code_received_at:new Date().toISOString()});
     if(code||sms)await saveMessage(updated,code,sms,str(latest?.sender,latest?.from));
