@@ -12,6 +12,7 @@ let activeEngine="1";
 const money=kobo=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(kobo||0)/100);
 const shownCodePopupOrders=new Set();
 const shownPurchasePopupOrders=new Set();
+const shownCancelPopupOrders=new Set();
 function showNumberPopup(order,mode="purchase"){
  if(!order)return;
  document.getElementById("bjverify-number-popup")?.remove();
@@ -399,7 +400,7 @@ async function loadSmsOrders(){
     copyNumber.disabled=!order.phone_number;
     copyNumber.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.phone_number);copyNumber.textContent="Copied";}catch{copyNumber.textContent="Copy unavailable";}});
     const cancel=document.createElement("button");cancel.type="button";cancel.className="app-button sms-order-cancel";cancel.textContent="Cancel number";
-    cancel.addEventListener("click",async()=>{if(!await askConfirm({title:"Cancel this number?",message:"Do you want to cancel this verification number?",note:"A received verification message cannot be refunded.",confirmText:"Cancel number"}))return;cancel.disabled=true;cancel.textContent="Cancelling…";try{const result=await invokeOrder({action:"cancel",order_id:order.id});if(result?.order&&["cancelled","refunded"].includes(String(result.order.status||"").toLowerCase())){shownPurchasePopupOrders.add(order.id);showNumberPopup(result.order,"cancel");}await loadSmsOrders();}catch(error){cancel.disabled=false;cancel.textContent="Try again";void showNotice({title:"Cancellation failed",message:error.message||"Cancellation could not be confirmed."});}});
+    cancel.addEventListener("click",async()=>{if(!await askConfirm({title:"Cancel this number?",message:"Do you want to cancel this verification number?",note:"A received verification message cannot be refunded.",confirmText:"Cancel number"}))return;cancel.disabled=true;cancel.textContent="Cancelling…";try{const result=await invokeOrder({action:"cancel",order_id:order.id});if(result?.order&&["cancelled","refunded"].includes(String(result.order.status||"").toLowerCase())&&!shownCancelPopupOrders.has(order.id)){shownPurchasePopupOrders.add(order.id);shownCancelPopupOrders.add(order.id);showNumberPopup(result.order,"cancel");}await loadSmsOrders();}catch(error){cancel.disabled=false;cancel.textContent="Try again";void showNotice({title:"Cancellation failed",message:error.message||"Cancellation could not be confirmed."});}});
     actions.append(copyNumber,cancel);card.append(actions);
    }else if(received){
     const copyNumber=document.createElement("button");copyNumber.type="button";copyNumber.className="app-button secondary";copyNumber.textContent="Copy number";copyNumber.disabled=!order.phone_number;
@@ -567,7 +568,7 @@ async function watchLiveSmsOrderUpdates(){
     const state=String(order.status||"").toLowerCase();
     if(state==="cancelled"||state==="refunded"){
      shownPurchasePopupOrders.add(order.id);
-     if(!order.otp_code&&!order.sms_text)showNumberPopup(order,"cancel");
+     if(!order.otp_code&&!order.sms_text&&!shownCancelPopupOrders.has(order.id)){shownCancelPopupOrders.add(order.id);showNumberPopup(order,"cancel");}
     }else if(order.otp_code||order.sms_text){
      if(!shownCodePopupOrders.has(order.id)){shownCodePopupOrders.add(order.id);showNumberPopup(order,"code");}
     }else if(["waiting","unknown","creating"].includes(state)&&order.phone_number&&!shownPurchasePopupOrders.has(order.id)){
