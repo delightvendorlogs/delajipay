@@ -527,7 +527,7 @@ async function loadAdminSmsOrders(){
 if(document.querySelector("#admin-sms-orders"))void loadAdminSmsOrders();
 
 function orderStatusLabel(value){
- const labels={waiting:"Waiting for SMS",unknown:"Confirming number",creating:"Preparing number",received:"Code received",completed:"Completed",expired:"Expired",failed:"Failed",cancelled:"Cancelled",refunded:"Refunded"};
+ const labels={waiting:"Waiting for SMS",unknown:"Confirming number",creating:"Preparing number",received:"Verification successful",completed:"Verification successful",expired:"Expired",failed:"Failed",cancelled:"Cancelled",refunded:"Refunded"};
  return labels[String(value||"").toLowerCase()]||"In progress";
 }
 async function loadDashboardSmsOrders(){
