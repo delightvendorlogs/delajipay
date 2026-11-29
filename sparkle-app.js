@@ -23,10 +23,10 @@ function showNumberPopup(order,mode="purchase"){
  const overlay=document.createElement("div");overlay.id="bjverify-number-popup";overlay.setAttribute("role","presentation");
  const card=document.createElement("section");card.className="number-popup-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-labelledby","bjverify-number-popup-title");
  const top=document.createElement("div");top.className="number-popup-top";const eyebrow=document.createElement("span");eyebrow.className="number-popup-eyebrow";eyebrow.textContent="BJVERIFY · VIRTUAL NUMBER";
- const status=document.createElement("span");status.className="activity-status";status.textContent=String(order.status||"waiting").toUpperCase();top.append(eyebrow,status);
- const title=document.createElement("h2");title.id="bjverify-number-popup-title";title.textContent=mode==="code"?(order.otp_code?"Your verification code has arrived":"New SMS received"):"Number purchased successfully";
+ const status=document.createElement("span");status.className="activity-status";status.textContent=mode==="cancel"?"CANCELLED · REFUNDED":["received","completed"].includes(String(order.status||"").toLowerCase())?"VERIFICATION SUCCESSFUL":String(order.status||"waiting").toUpperCase();top.append(eyebrow,status);
+ const title=document.createElement("h2");title.id="bjverify-number-popup-title";title.textContent=mode==="cancel"?"Number cancelled successfully":mode==="code"?(order.otp_code?"Verification successful":"New SMS received"):"Number purchased successfully";
  const meta=document.createElement("p");meta.className="number-popup-meta";const identity=document.createElement("strong");appendServiceIcon(identity,{name:order.service_name,icon:order.service_icon});identity.append(document.createTextNode(order.service_name||"Virtual number"));meta.append(identity,document.createElement("br"),document.createTextNode(countryFlag(order.country_iso)+" "+(order.country_name||"Destination")));
- const number=document.createElement("div");number.className="number-popup-number";const numberLabel=document.createElement("small");numberLabel.textContent="YOUR PURCHASED NUMBER";const numberValue=document.createElement("strong");numberValue.textContent=order.phone_number||"Your number is being confirmed…";number.append(numberLabel,numberValue);
+ const number=document.createElement("div");number.className="number-popup-number";const numberLabel=document.createElement("small");numberLabel.textContent=mode==="cancel"?"CANCELLATION CONFIRMED":"YOUR PURCHASED NUMBER";const numberValue=document.createElement("strong");numberValue.textContent=mode==="cancel"?"Your number was cancelled and your wallet was refunded.":order.phone_number||"Your number is being confirmed…";number.append(numberLabel,numberValue);
  card.append(top,title,meta,number);
  if(order.otp_code){const code=document.createElement("div");code.className="number-popup-code";const label=document.createElement("small");label.textContent="VERIFICATION CODE";const value=document.createElement("strong");value.textContent=order.otp_code;code.append(label,value);card.append(code);}
  if(order.sms_text){const sms=document.createElement("div");sms.className="number-popup-sms";const label=document.createElement("small");label.textContent="FULL SMS MESSAGE";const message=document.createElement("p");message.textContent=order.sms_text;sms.append(label,message);card.append(sms);}
@@ -389,7 +389,7 @@ async function loadSmsOrders(){
     card.append(waitingMessage);
    }
    if(cancelled||["expired","failed","refunded"].includes(state)){
-    const ended=document.createElement("p");ended.className="sms-order-state-note";ended.textContent=cancelled?"This number order was cancelled. It is no longer active.":state==="expired"?"This number order has expired.":"This number order is no longer active.";
+    const ended=document.createElement("p");ended.className="sms-order-state-note";ended.textContent=cancelled?"This number was cancelled and your wallet was refunded.":state==="expired"?"This number order has expired.":"This number order is no longer active.";
     card.append(ended);
    }
    const meta=document.createElement("small");meta.className="sms-order-meta";meta.textContent=new Date(order.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})+" · "+money(order.customer_price_kobo);card.append(meta);
@@ -528,7 +528,7 @@ async function loadAdminSmsOrders(){
 if(document.querySelector("#admin-sms-orders"))void loadAdminSmsOrders();
 
 function orderStatusLabel(value){
- const labels={waiting:"Waiting for SMS",unknown:"Confirming number",creating:"Preparing number",received:"Verification successful",completed:"Verification successful",expired:"Expired",failed:"Failed",cancelled:"Cancelled",refunded:"Refunded"};
+ const labels={waiting:"Waiting for SMS",unknown:"Confirming number",creating:"Preparing number",received:"Verification successful",completed:"Verification successful",expired:"Expired",failed:"Failed",cancelled:"Cancelled · Refunded",refunded:"Refunded"};
  return labels[String(value||"").toLowerCase()]||"In progress";
 }
 async function loadDashboardSmsOrders(){
@@ -564,9 +564,13 @@ async function watchLiveSmsOrderUpdates(){
   supabase.channel("bjverify-live-sms-orders-"+user.id)
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"sparkle_sms_orders",filter:"user_id=eq."+user.id},payload=>{
     const order=payload.new||{};
-    if(order.otp_code||order.sms_text){
+    const state=String(order.status||"").toLowerCase();
+    if(state==="cancelled"||state==="refunded"){
+     shownPurchasePopupOrders.add(order.id);
+     if(!order.otp_code&&!order.sms_text)showNumberPopup(order,"cancel");
+    }else if(order.otp_code||order.sms_text){
      if(!shownCodePopupOrders.has(order.id)){shownCodePopupOrders.add(order.id);showNumberPopup(order,"code");}
-    }else if(order.phone_number&&!shownPurchasePopupOrders.has(order.id)){
+    }else if(["waiting","unknown","creating"].includes(state)&&order.phone_number&&!shownPurchasePopupOrders.has(order.id)){
      shownPurchasePopupOrders.add(order.id);showNumberPopup(order,"purchase");
     }
    }).subscribe();
