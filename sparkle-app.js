@@ -318,7 +318,7 @@ let inboxPollTimer=null,inboxPolling=false;
 function ensureSmsOrderDisplayStyles(){
  if(document.getElementById("bjverify-sms-order-display-styles"))return;
  const style=document.createElement("style");style.id="bjverify-sms-order-display-styles";
- style.textContent=".sms-order-number-card{display:grid;gap:5px;margin-top:13px;padding:14px;border:1px solid #3b6b89;border-radius:12px;background:linear-gradient(130deg,#102e4c,#0d2038)}.sms-order-number-card small,.sms-order-full-message small,.message-code small{font-size:9px;font-weight:850;letter-spacing:1px;color:#86dff2}.sms-order-number-card strong{font:800 21px Manrope,sans-serif;letter-spacing:.4px;color:#f1fbff;overflow-wrap:anywhere}.sms-order-full-message{margin-top:12px;padding:13px;border:1px solid #2d4967;border-radius:11px;background:#0b1a2d}.sms-order-full-message p{margin:7px 0 0;color:#e6f2ff;font-size:12px;line-height:1.65;overflow-wrap:anywhere}.message-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.message-code small{flex-basis:100%}.message-code strong{font-size:20px;letter-spacing:1px}";
+ style.textContent=".sms-order-card{display:grid;gap:12px}.sms-order-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.sms-order-card-identity h2{margin:0 0 4px}.sms-order-card-identity .app-panel-intro{margin:0}.sms-order-state-badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:30px;font-size:10px;font-weight:850;background:#493b20;color:#f5d98e}.sms-order-state-received .sms-order-state-badge{background:#123d36;color:#8ef0c5}.sms-order-state-cancelled .sms-order-state-badge,.sms-order-state-ended .sms-order-state-badge{background:#482b35;color:#ffb5c0}.sms-order-state-note{margin:0;color:#a9bfd5;font-size:12px;line-height:1.55}.sms-order-code-panel{padding:14px;border:1px solid #347a72;border-radius:12px;background:#0e302e}.sms-order-code-panel>small{font-size:9px;font-weight:850;letter-spacing:1px;color:#8ef0c5}.sms-order-code-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;flex-wrap:wrap}.sms-order-code-row strong{font:850 25px Manrope;letter-spacing:2px;color:#c2ffe8}.sms-order-actions{display:flex;gap:9px;flex-wrap:wrap}.sms-order-actions button{flex:1;min-width:125px}.sms-order-cancel{background:#482b35!important;border:1px solid #79404b!important;color:#ffc0c8!important}.sms-order-meta{color:#8ea5c0}.sms-order-number-card{display:grid;gap:5px;margin-top:13px;padding:14px;border:1px solid #3b6b89;border-radius:12px;background:linear-gradient(130deg,#102e4c,#0d2038)}.sms-order-number-card small,.sms-order-full-message small,.message-code small{font-size:9px;font-weight:850;letter-spacing:1px;color:#86dff2}.sms-order-number-card strong{font:800 21px Manrope,sans-serif;letter-spacing:.4px;color:#f1fbff;overflow-wrap:anywhere}.sms-order-full-message{margin-top:12px;padding:13px;border:1px solid #2d4967;border-radius:11px;background:#0b1a2d}.sms-order-full-message p{margin:7px 0 0;color:#e6f2ff;font-size:12px;line-height:1.65;overflow-wrap:anywhere}.message-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.message-code small{flex-basis:100%}.message-code strong{font-size:20px;letter-spacing:1px}";
  document.head.append(style);
 }
 
@@ -327,10 +327,15 @@ async function loadSmsOrders(){
  const box=document.querySelector("#sms-orders");if(!box)return;
  note(box,"Loading your SMS orders…");
  try{
-  const data=await invokeOrder({action:"orders"});const orders=data.orders||[];box.replaceChildren();const latestCodeOrder=orders.find(order=>order.otp_code||order.sms_text);if(latestCodeOrder&&!shownCodePopupOrders.has(latestCodeOrder.id)){const receivedAt=new Date(latestCodeOrder.code_received_at||latestCodeOrder.created_at).getTime();if(Number.isFinite(receivedAt)&&Date.now()-receivedAt<10*60*1000){shownCodePopupOrders.add(latestCodeOrder.id);showNumberPopup(latestCodeOrder,"code");}}
+  const data=await invokeOrder({action:"orders"});const orders=data.orders||[];box.replaceChildren();
+  const latestCodeOrder=orders.find(order=>order.otp_code||order.sms_text);
+  if(latestCodeOrder&&!shownCodePopupOrders.has(latestCodeOrder.id)){
+   const receivedAt=new Date(latestCodeOrder.code_received_at||latestCodeOrder.created_at).getTime();
+   if(Number.isFinite(receivedAt)&&Date.now()-receivedAt<10*60*1000){shownCodePopupOrders.add(latestCodeOrder.id);showNumberPopup(latestCodeOrder,"code");}
+  }
   if(!orders.length){note(box,"No number purchases yet. Choose a supported country to get started.");return;}
   box.className="app-list";
-  const pendingOrders=orders.filter(order=>["waiting","unknown","creating"].includes(order.status)).slice(0,5);
+  const pendingOrders=orders.filter(order=>["waiting","unknown","creating"].includes(String(order.status||"").toLowerCase())).slice(0,5);
   if(inboxPollTimer){clearTimeout(inboxPollTimer);inboxPollTimer=null;}
   if(pendingOrders.length){
    inboxPollTimer=setTimeout(async()=>{
@@ -339,24 +344,66 @@ async function loadSmsOrders(){
     try{for(const pending of pendingOrders)await invokeOrder({action:"status",order_id:pending.id});}
     catch(error){console.warn("BJVERIFY background status check:",error);}
     finally{inboxPolling=false;void loadSmsOrders();}
-   },15000);
+   },12000);
   }
   for(const order of orders){
-   const card=document.createElement("article");card.className="app-panel";card.style.marginTop="0";
+   const state=String(order.status||"waiting").toLowerCase();
+   const pending=["waiting","unknown","creating"].includes(state);
+   const received=state==="received"||state==="completed";
+   const cancelled=state==="cancelled";
+   const card=document.createElement("article");card.className="app-panel sms-order-card sms-order-state-"+(pending?"pending":received?"received":cancelled?"cancelled":"ended");card.style.marginTop="0";
+   const head=document.createElement("div");head.className="sms-order-card-head";
+   const identity=document.createElement("div");identity.className="sms-order-card-identity";
    const title=document.createElement("h2");appendServiceIcon(title,{name:order.service_name,icon:order.service_icon});title.append(document.createTextNode(order.service_name||"Virtual number"));
    const country=document.createElement("p");country.className="app-panel-intro";country.textContent=countryFlag(order.country_iso)+" "+(order.country_name||"Destination");
-   const status=document.createElement("div");status.className="provider-region";status.textContent=String(order.status||"pending").toUpperCase();
-   const number=document.createElement("div");number.className="sms-order-number-card";const numberLabel=document.createElement("small");numberLabel.textContent="PURCHASED NUMBER";const numberValue=document.createElement("strong");numberValue.textContent=order.phone_number||"Number confirmation pending";number.append(numberLabel,numberValue);
-   card.append(title,country,status,number);
-   if(order.otp_code){const code=document.createElement("div");code.className="message-code";code.style.marginTop="12px";const codeLabel=document.createElement("small");codeLabel.textContent="VERIFICATION CODE";const value=document.createElement("strong");value.textContent=order.otp_code;const copy=document.createElement("button");copy.type="button";copy.className="app-button secondary";copy.textContent="Copy code";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.otp_code);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});code.append(codeLabel,value,copy);card.append(code);}
-   if(order.sms_text){const message=document.createElement("div");message.className="sms-order-full-message";const messageLabel=document.createElement("small");messageLabel.textContent="FULL SMS MESSAGE";const messageText=document.createElement("p");messageText.textContent=order.sms_text;message.append(messageLabel,messageText);card.append(message);}
-   const meta=document.createElement("small");meta.style.color="#8ea5c0";meta.textContent=new Date(order.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})+" · "+money(order.customer_price_kobo);card.append(meta);
-   if(["waiting","unknown","creating"].includes(order.status)){
-    const refresh=document.createElement("button");refresh.type="button";refresh.className="app-button secondary";refresh.textContent="Refresh status";
-    refresh.addEventListener("click",async()=>{refresh.disabled=true;refresh.textContent="Checking…";try{await invokeOrder({action:"status",order_id:order.id});await loadSmsOrders();}catch(error){refresh.disabled=false;refresh.textContent="Try again";void showNotice({title:"Status check failed",message:error.message||"Could not refresh order status."});}});
-    const cancel=document.createElement("button");cancel.type="button";cancel.className="app-button secondary";cancel.textContent="Cancel request";
-    cancel.addEventListener("click",async()=>{if(!await askConfirm({title:"Cancel verification?",message:"Try to cancel this verification?",note:"A received message cannot be refunded.",confirmText:"Yes, try to cancel"}))return;cancel.disabled=true;cancel.textContent="Cancelling…";try{await invokeOrder({action:"cancel",order_id:order.id});await loadSmsOrders();}catch(error){cancel.disabled=false;cancel.textContent="Try again";void showNotice({title:"Cancellation failed",message:error.message||"Cancellation could not be confirmed."});}});
-    card.append(refresh,cancel);
+   identity.append(title,country);
+   const status=document.createElement("span");status.className="sms-order-state-badge";
+   status.textContent=pending?(state==="creating"?"Preparing number":"Waiting for code"):received?"Verification successful":cancelled?"Cancelled":state==="expired"?"Expired":state==="refunded"?"Refunded":state==="failed"?"Failed":"Order ended";
+   head.append(identity,status);
+   const number=document.createElement("div");number.className="sms-order-number-card";
+   const numberLabel=document.createElement("small");numberLabel.textContent="PURCHASED NUMBER";
+   const numberValue=document.createElement("strong");numberValue.textContent=order.phone_number||"Number confirmation pending";
+   number.append(numberLabel,numberValue);
+   card.append(head,number);
+   if(pending){
+    const waiting=document.createElement("p");waiting.className="sms-order-state-note";waiting.textContent="Your number is active. We're checking for the verification SMS automatically.";
+    card.append(waiting);
+   }
+   if(received&&order.otp_code){
+    const code=document.createElement("div");code.className="sms-order-code-panel";
+    const codeLabel=document.createElement("small");codeLabel.textContent="VERIFICATION CODE";
+    const codeRow=document.createElement("div");codeRow.className="sms-order-code-row";
+    const value=document.createElement("strong");value.textContent=order.otp_code;
+    const copy=document.createElement("button");copy.type="button";copy.className="app-button secondary";copy.textContent="Copy code";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.otp_code);copy.textContent="Copied";}catch{copy.textContent="Select code to copy";}});
+    codeRow.append(value,copy);code.append(codeLabel,codeRow);card.append(code);
+   }
+   if(order.sms_text){
+    const message=document.createElement("div");message.className="sms-order-full-message";
+    const messageLabel=document.createElement("small");messageLabel.textContent="FULL SMS MESSAGE";
+    const messageText=document.createElement("p");messageText.textContent=order.sms_text;
+    message.append(messageLabel,messageText);card.append(message);
+   }else if(received&&!order.otp_code){
+    const waitingMessage=document.createElement("p");waitingMessage.className="sms-order-state-note";waitingMessage.textContent="The SMS arrived, but a separate verification code was not detected. Check the full message when it becomes available.";
+    card.append(waitingMessage);
+   }
+   if(cancelled||["expired","failed","refunded"].includes(state)){
+    const ended=document.createElement("p");ended.className="sms-order-state-note";ended.textContent=cancelled?"This number order was cancelled. It is no longer active.":state==="expired"?"This number order has expired.":"This number order is no longer active.";
+    card.append(ended);
+   }
+   const meta=document.createElement("small");meta.className="sms-order-meta";meta.textContent=new Date(order.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})+" · "+money(order.customer_price_kobo);card.append(meta);
+   if(pending){
+    const actions=document.createElement("div");actions.className="sms-order-actions";
+    const copyNumber=document.createElement("button");copyNumber.type="button";copyNumber.className="app-button secondary";copyNumber.textContent="Copy number";
+    copyNumber.disabled=!order.phone_number;
+    copyNumber.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.phone_number);copyNumber.textContent="Copied";}catch{copyNumber.textContent="Copy unavailable";}});
+    const cancel=document.createElement("button");cancel.type="button";cancel.className="app-button sms-order-cancel";cancel.textContent="Cancel number";
+    cancel.addEventListener("click",async()=>{if(!await askConfirm({title:"Cancel this number?",message:"Do you want to cancel this verification number?",note:"A received verification message cannot be refunded.",confirmText:"Cancel number"}))return;cancel.disabled=true;cancel.textContent="Cancelling…";try{await invokeOrder({action:"cancel",order_id:order.id});await loadSmsOrders();}catch(error){cancel.disabled=false;cancel.textContent="Try again";void showNotice({title:"Cancellation failed",message:error.message||"Cancellation could not be confirmed."});}});
+    actions.append(copyNumber,cancel);card.append(actions);
+   }else if(received){
+    const copyNumber=document.createElement("button");copyNumber.type="button";copyNumber.className="app-button secondary";copyNumber.textContent="Copy number";copyNumber.disabled=!order.phone_number;
+    copyNumber.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.phone_number);copyNumber.textContent="Copied";}catch{copyNumber.textContent="Copy unavailable";}});
+    const actions=document.createElement("div");actions.className="sms-order-actions";actions.append(copyNumber);card.append(actions);
    }
    box.append(card);
   }
