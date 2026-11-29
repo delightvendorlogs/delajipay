@@ -57,11 +57,18 @@ async function load(){
  const fields=[["Customer ID",profile.id],["Phone",profile.phone],["Referral code",profile.referral_code],["Referred by",profile.referred_by],["Joined",date(profile.created_at)],["Last profile update",date(profile.updated_at)],["Account status",profile.deleted_at?"Deleted / access disabled":"Active"]];
  const meta=$("customer-profile");meta.replaceChildren();fields.forEach(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value||"—";box.append(small,strong);meta.append(box);});
  const posted=ledger.filter(x=>(x.status||"").toLowerCase()==="posted");
- const balance=posted.reduce((sum,x)=>sum+(x.entry_type==="credit"?1:x.entry_type==="debit"?-1:0)*Number(x.amount_kobo||0),0);
+ const ledgerById=new Map(ledger.map(x=>[x.id,x]));
+ const balanceOf=entries=>entries.reduce((sum,x)=>{
+  if(x.entry_type==="credit")return sum+Number(x.amount_kobo||0);
+  if(x.entry_type==="debit")return sum-Number(x.amount_kobo||0);
+  if(x.entry_type==="reversal"){const original=ledgerById.get(x.related_entry_id);return sum+(original?.entry_type==="debit"?1:original?.entry_type==="credit"?-1:0)*Number(x.amount_kobo||0);}
+  return sum;
+ },0);
+ const balance=balanceOf(posted);
  $("main-balance").textContent=money(balance);$("transaction-count").textContent=String(ledger.length+funds.length);$("purchase-count").textContent=String(orders.length);
  const walletBody=$("wallet-body");walletBody.replaceChildren();
  if(!(w.data||[]).length)empty(walletBody,4,"No wallet account found.");
- else (w.data||[]).forEach(wallet=>{const walletLedger=posted.filter(x=>x.wallet_id===wallet.id);const bal=walletLedger.reduce((sum,x)=>sum+(x.entry_type==="credit"?1:x.entry_type==="debit"?-1:0)*Number(x.amount_kobo||0),0);row(walletBody,[wallet.id,wallet.currency||"NGN",date(wallet.created_at),money(bal)]);});
+ else (w.data||[]).forEach(wallet=>{const walletLedger=posted.filter(x=>x.wallet_id===wallet.id);const bal=balanceOf(walletLedger);row(walletBody,[wallet.id,wallet.currency||"NGN",date(wallet.created_at),money(bal)]);});
  const txBody=$("transactions-body");txBody.replaceChildren();
  const transactions=[...ledger.map(x=>({...x,type:"Wallet "+x.entry_type,detail:x.description||x.reference||x.id})),...funds.map(x=>({...x,type:"Wallet funding · "+(x.gateway||"gateway"),detail:x.gateway_reference||x.id}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  if(!transactions.length)empty(txBody,5,"No wallet transactions found.");
