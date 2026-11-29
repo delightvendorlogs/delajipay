@@ -286,7 +286,16 @@ async function syncAdminServerVisibility(){
 }
 void syncAdminServerVisibility();
 let inboxPollTimer=null,inboxPolling=false;
+
+function ensureSmsOrderDisplayStyles(){
+ if(document.getElementById("bjverify-sms-order-display-styles"))return;
+ const style=document.createElement("style");style.id="bjverify-sms-order-display-styles";
+ style.textContent=".sms-order-number-card{display:grid;gap:5px;margin-top:13px;padding:14px;border:1px solid #3b6b89;border-radius:12px;background:linear-gradient(130deg,#102e4c,#0d2038)}.sms-order-number-card small,.sms-order-full-message small,.message-code small{font-size:9px;font-weight:850;letter-spacing:1px;color:#86dff2}.sms-order-number-card strong{font:800 21px Manrope,sans-serif;letter-spacing:.4px;color:#f1fbff;overflow-wrap:anywhere}.sms-order-full-message{margin-top:12px;padding:13px;border:1px solid #2d4967;border-radius:11px;background:#0b1a2d}.sms-order-full-message p{margin:7px 0 0;color:#e6f2ff;font-size:12px;line-height:1.65;overflow-wrap:anywhere}.message-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.message-code small{flex-basis:100%}.message-code strong{font-size:20px;letter-spacing:1px}";
+ document.head.append(style);
+}
+
 async function loadSmsOrders(){
+ ensureSmsOrderDisplayStyles();
  const box=document.querySelector("#sms-orders");if(!box)return;
  note(box,"Loading your SMS orders…");
  try{
@@ -306,12 +315,13 @@ async function loadSmsOrders(){
   }
   for(const order of orders){
    const card=document.createElement("article");card.className="app-panel";card.style.marginTop="0";
-   const title=document.createElement("h2");title.textContent=order.service_name+" · "+order.country_name;
-   const number=document.createElement("p");number.className="app-panel-intro";number.textContent=order.phone_number||"Number confirmation pending";
+   const title=document.createElement("h2");appendServiceIcon(title,{name:order.service_name,icon:order.service_icon});title.append(document.createTextNode(order.service_name||"Virtual number"));
+   const country=document.createElement("p");country.className="app-panel-intro";country.textContent=countryFlag(order.country_iso)+" "+(order.country_name||"Destination");
    const status=document.createElement("div");status.className="provider-region";status.textContent=String(order.status||"pending").toUpperCase();
-   card.append(title,number,status);
-   if(order.otp_code){const code=document.createElement("div");code.className="message-code";code.style.marginTop="12px";const value=document.createElement("strong");value.textContent=order.otp_code;const copy=document.createElement("button");copy.type="button";copy.className="app-button secondary";copy.textContent="Copy code";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.otp_code);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});code.append(value,copy);card.append(code);}
-   if(order.sms_text){const message=document.createElement("p");message.style.fontSize="11px";message.textContent=order.sms_text;card.append(message);}
+   const number=document.createElement("div");number.className="sms-order-number-card";const numberLabel=document.createElement("small");numberLabel.textContent="PURCHASED NUMBER";const numberValue=document.createElement("strong");numberValue.textContent=order.phone_number||"Number confirmation pending";number.append(numberLabel,numberValue);
+   card.append(title,country,status,number);
+   if(order.otp_code){const code=document.createElement("div");code.className="message-code";code.style.marginTop="12px";const codeLabel=document.createElement("small");codeLabel.textContent="VERIFICATION CODE";const value=document.createElement("strong");value.textContent=order.otp_code;const copy=document.createElement("button");copy.type="button";copy.className="app-button secondary";copy.textContent="Copy code";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.otp_code);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});code.append(codeLabel,value,copy);card.append(code);}
+   if(order.sms_text){const message=document.createElement("div");message.className="sms-order-full-message";const messageLabel=document.createElement("small");messageLabel.textContent="FULL SMS MESSAGE";const messageText=document.createElement("p");messageText.textContent=order.sms_text;message.append(messageLabel,messageText);card.append(message);}
    const meta=document.createElement("small");meta.style.color="#8ea5c0";meta.textContent=new Date(order.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})+" · "+money(order.customer_price_kobo);card.append(meta);
    if(["waiting","unknown","creating"].includes(order.status)){
     const refresh=document.createElement("button");refresh.type="button";refresh.className="app-button secondary";refresh.textContent="Refresh status";
@@ -456,8 +466,8 @@ async function loadDashboardSmsOrders(){
    const card=document.createElement("a");card.className="activity-order-card";card.href="inbox.html";
    const top=document.createElement("div");top.className="activity-order-top";
    const identity=document.createElement("div");identity.className="activity-order-identity";
-   const service=document.createElement("strong");service.textContent=order.service_name||"Virtual number";
-   const country=document.createElement("span");country.textContent=order.country_name||"Destination";
+   const service=document.createElement("strong");appendServiceIcon(service,{name:order.service_name,icon:order.service_icon});service.append(document.createTextNode(order.service_name||"Virtual number"));
+   const country=document.createElement("span");country.textContent=countryFlag(order.country_iso)+" "+(order.country_name||"Destination");
    identity.append(service,country);
    const status=document.createElement("span");status.className="activity-status status-"+String(order.status||"pending").toLowerCase();status.textContent=orderStatusLabel(order.status);
    top.append(identity,status);
