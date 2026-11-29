@@ -101,7 +101,13 @@ async function pricingRule(provider:string,country:string,service:string){
   const {data,error}=await admin.from("sparkle_sms_pricing_rules").select("country_iso,service_code,pricing_mode,markup_percent,fixed_price_kobo").eq("provider_key",provider).eq("is_active",true);
   if(error)throw new Error("Unable to load the current number pricing rules.");
   const rules=data||[];
-  return rules.find((r:any)=>r.country_iso===country&&r.service_code===service)
+  const serverKey=provider==="smsbower"?"server2":provider==="textverified"?"usa-tab":"server1";
+  const board=await loadSmsBoardConfig();
+  const boardRule=board.server_pricing?.[serverKey+"|"+country+"|"+service]
+    ||board.server_pricing?.[serverKey+"|"+country+"|*"]
+    ||board.server_pricing?.[serverKey+"|*|"+service]
+    ||board.server_pricing?.[serverKey+"|*|*"];
+  return boardRule||rules.find((r:any)=>r.country_iso===country&&r.service_code===service)
     ||rules.find((r:any)=>r.country_iso===country&&r.service_code==="*")
     ||rules.find((r:any)=>r.country_iso==="*"&&r.service_code===service)
     ||rules.find((r:any)=>r.country_iso==="*"&&r.service_code==="*")
@@ -109,7 +115,34 @@ async function pricingRule(provider:string,country:string,service:string){
 }
 async function quote(provider:string,country:string,service:string,serviceName:string,poolId=""){
   if(provider==="virtualsms"&&country==="US")throw new Error("USA orders must use Fetch SMS or TextVerified.");
-  if(provider==="smsbower"){const [serviceCode,countryId]=service.split("|");if(!serviceCode||!/^\d+$/.test(countryId||""))throw new Error("Refresh the service list and choose again.");const raw=await smsBowerRequest({action:"getPricesV3",country:countryId,service:serviceCode});if(typeof raw==="string"&&(/^(BAD_KEY|BAD_SERVICE)/.test(raw)))throw new Error("The selected service is temporarily unavailable.");const countryBranch=raw?.[String(countryId)]??raw?.[String(countryId).toLowerCase()];const serviceBranch=countryBranch?.[String(serviceCode)]??countryBranch?.[String(serviceCode).toLowerCase()];const pools=smsPrices(serviceBranch??(countryBranch?{}:raw));if(!pools.length)throw new Error("Number currently out of stock. Please try again.");const pool=pools.find((p:any)=>p.id===poolId)||pools[0];const fx=await fxRate(),rule=await pricingRule(provider,country,serviceCode);const markup=num(rule?.markup_percent,100);const poolsList=pools.map((p:any,i:number)=>({id:p.id,label:"Pool "+(i+1),providerUsd:p.cost,stock:p.stock,customerPriceKobo:rule?.pricing_mode==="fixed"&&rule.fixed_price_kobo?num(rule.fixed_price_kobo):Math.ceil(p.cost*fx*(1+markup/100)*100)}));const providerCostNgn=pool.cost*fx;const customerPriceKobo=rule?.pricing_mode==="fixed"&&rule.fixed_price_kobo?num(rule.fixed_price_kobo):Math.ceil(providerCostNgn*(1+markup/100)*100);return {provider,providerUsd:pool.cost,fx,providerCostKobo:Math.ceil(providerCostNgn*100),customerPriceKobo,markupPercent:markup,available:true,availabilityCount:pool.stock,serviceName:serviceName||serviceCode,providerId:pool.id,countryId,pools:poolsList};}
+  const board=await loadSmsBoardConfig(),serverKey=provider==="smsbower"?"server2":provider==="textverified"?"usa-tab":"server1";
+  if(board.servers?.[serverKey]?.enabled===false)throw new Error("This SMS server is currently disabled.");
+  if(board.services?.[serverKey+"|"+country+"|"+service]===false)throw new Error("This service is currently disabled.");
+  if(provider==="smsbower"){
+    const [serviceCode,countryId]=service.split("|");
+    if(!serviceCode||!/^d+$/.test(countryId||""))throw new Error("Refresh the service list and choose again.");
+    const raw=await smsBowerRequest({action:"getPricesV3",country:countryId,service:serviceCode});
+    if(typeof raw==="string"&&(/^(BAD_KEY|BAD_SERVICE)/.test(raw)))throw new Error("The selected service is temporarily unavailable.");
+    const countryBranch=raw?.[String(countryId)]??raw?.[String(countryId).toLowerCase()];
+    const serviceBranch=countryBranch?.[String(serviceCode)]??countryBranch?.[String(serviceCode).toLowerCase()];
+    const allPools=smsPrices(serviceBranch??(countryBranch?{}:raw));
+    if(!allPools.length)throw new Error("Number currently out of stock. Please try again.");
+    const max=Math.max(1,Math.min(100,Number(board.servers?.server2?.max_pools)||100));
+    const enabledPools=allPools.filter((p:any)=>board.pools?.["server2|"+country+"|"+serviceCode+"|"+p.id]!==false).slice(0,max);
+    if(!enabledPools.length)throw new Error("No pools are currently enabled for this service.");
+    const pool=enabledPools.find((p:any)=>p.id===poolId)||(!poolId?enabledPools[0]:null);
+    if(!pool)throw new Error("This pool is disabled or outside the customer pool limit.");
+    const fx=await fxRate(),rule=await pricingRule(provider,country,serviceCode),markup=num(rule?.markup_percent,100);
+    const poolsList=enabledPools.map((p:any,i:number)=>{
+      const poolRule=board.pool_pricing?.["server2|"+country+"|"+serviceCode+"|"+p.id]||rule;
+      const poolMarkup=num(poolRule?.markup_percent,markup);
+      const price=poolRule?.pricing_mode==="fixed"&&poolRule.fixed_price_kobo?num(poolRule.fixed_price_kobo):Math.ceil(p.cost*fx*(1+poolMarkup/100)*100);
+      return {id:p.id,label:board.pool_tiers?.["server2|"+country+"|"+serviceCode+"|"+p.id]||("Pool "+(i+1)),providerUsd:p.cost,stock:p.stock,customerPriceKobo:price};
+    });
+    const providerCostNgn=pool.cost*fx,poolRule=board.pool_pricing?.["server2|"+country+"|"+serviceCode+"|"+pool.id]||rule,poolMarkup=num(poolRule?.markup_percent,markup);
+    const customerPriceKobo=poolRule?.pricing_mode==="fixed"&&poolRule.fixed_price_kobo?num(poolRule.fixed_price_kobo):Math.ceil(providerCostNgn*(1+poolMarkup/100)*100);
+    return {provider,providerUsd:pool.cost,fx,providerCostKobo:Math.ceil(providerCostNgn*100),customerPriceKobo,markupPercent:poolMarkup,available:true,availabilityCount:pool.stock,serviceName:serviceName||serviceCode,providerId:pool.id,countryId,pools:poolsList};
+  }
   if(["fetchsms","textverified"].includes(provider)&&country!=="US")throw new Error("This provider only supplies United States numbers.");
   let providerUsd=0,available=true,availabilityCount:number|null=null;
   if(provider==="fetchsms"){
