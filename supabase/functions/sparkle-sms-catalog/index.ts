@@ -14,7 +14,7 @@ async function smsBowerRequest(params:Record<string,string|number>){
  if(!SMSBOWER_API_KEY)throw new Error("SMSBower access is not configured.");
  const url=new URL(SMSBOWER_URL);url.searchParams.set("api_key",SMSBOWER_API_KEY);
  for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
- const response=await fetch(url.toString(),{headers:{Accept:"application/json,text/plain,*/*"}});
+ let response:Response;try{response=await fetch(url.toString(),{headers:{Accept:"application/json,text/plain,*/*"}});}catch{throw new Error("SMSBower connection could not be confirmed.");}
  const raw=await response.text();if(!response.ok)throw new Error("SMSBower catalogue request failed.");
  try{return JSON.parse(raw);}catch{return raw.trim();}
 }
