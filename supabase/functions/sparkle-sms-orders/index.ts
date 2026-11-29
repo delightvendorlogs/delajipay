@@ -68,7 +68,7 @@ async function requestJson(url: string, headers: Record<string,string> = {}, opt
   const raw = await response.text();
   let data: any = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch { data = { message: raw }; }
-  if (!response.ok || data?.success === false) { const status=response.status>=400?response.status:400; const error = new Error(str(data?.detail,data?.message,data?.error,"Provider request failed ("+status+").")); (error as any).status=status; (error as any).data=data; throw error; }
+  if (!response.ok || data?.success === false) { const status=response.status>=400?response.status:400; const error = new Error(str(data?.detail,data?.message,data?.error,"Provider request failed ("+status+").")); (error as any).status=status; (error as any).data=data; (error as any).retryAfterSeconds=num(response.headers.get("retry-after"),0); throw error; }
   return data;
 }
 async function virtualRequest(path: string, options: RequestInit = {}) {
@@ -466,8 +466,9 @@ async function actionCancel(orderId:string,userId:string){
         if(num((error as any)?.status)!==425)throw error;
         const elapsed=Date.now()-new Date(order.created_at).getTime();
         const holdRemaining=Math.max(0,120000-(Number.isFinite(elapsed)?elapsed:120000));
-        const providerRemaining=num((error as any)?.data?.retry_after_seconds??(error as any)?.data?.retryAfterSeconds??(error as any)?.data?.seconds_remaining,0)*1000;
-        const waitMs=Math.max(holdRemaining,providerRemaining);
+        const waitMessage=str((error as any)?.message),parsedWait=Number(waitMessage.match(/(\d+)\s*(?:seconds?|secs?)/i)?.[1]||0);
+        const providerRemaining=Math.max(num((error as any)?.retryAfterSeconds,0),num((error as any)?.data?.retry_after_seconds??(error as any)?.data?.retryAfterSeconds??(error as any)?.data?.seconds_remaining??(error as any)?.data?.remaining_seconds,0),parsedWait)*1000;
+        const waitMs=Math.max(holdRemaining,providerRemaining)+1500;
         if(waitMs>25000)return json({success:true,pending:true,retry_after_seconds:Math.ceil(waitMs/1000),error:"VirtualSMS requires a 2-minute hold before cancellation. No refund has been processed; try cancelling again in about "+Math.ceil(waitMs/1000)+" seconds."},202);
         await new Promise(resolve=>setTimeout(resolve,Math.max(1000,waitMs)+750));
         cancellationResult=await virtualRequest("/customer/cancel/"+id,{method:"POST"});
