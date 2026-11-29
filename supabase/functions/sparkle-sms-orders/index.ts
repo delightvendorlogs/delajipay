@@ -126,7 +126,7 @@ async function quote(provider:string,country:string,service:string,serviceName:s
   if(board.services?.[serverKey+"|"+country+"|"+serviceConfigCode]===false)throw new Error("This service is currently disabled.");
   if(provider==="smsbower"){
     const [serviceCode,countryId]=service.split("|");
-    if(!serviceCode||!/^d+$/.test(countryId||""))throw new Error("Refresh the service list and choose again.");
+    if(!serviceCode||!/^\\d+$/.test(countryId||""))throw new Error("Refresh the service list and choose again.");
     const raw=await smsBowerRequest({action:"getPricesV3",country:countryId,service:serviceCode});
     if(typeof raw==="string"&&(/^(BAD_KEY|BAD_SERVICE)/.test(raw)))throw new Error("The selected service is temporarily unavailable.");
     const countryBranch=raw?.[String(countryId)]??raw?.[String(countryId).toLowerCase()];
