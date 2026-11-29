@@ -28,6 +28,9 @@ const VIRTUALSMS_BASE = "https://virtualsms.io/api/v1";
 const FETCHSMS_BASE = "https://api.fetchsms.com/v1";
 const TEXTVERIFIED_BASE = "https://www.textverified.com/api/pub/v2";
 
+// Service-role client is used only inside this Edge Function for protected admin checks and platform settings.
+const admin = createClient(SUPABASE_URL, SERVICE_REF_SECRET, { auth: { persistSession: false, autoRefreshToken: false } });
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
