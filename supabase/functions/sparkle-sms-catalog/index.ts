@@ -88,6 +88,11 @@ function normalizeService(item: any) {
     price_hint: Number.isFinite(Number(item?.price_cents ?? item?.price)) ? Number(item.price_cents ?? item.price) / 100 : null,
   };
 }
+async function hasAdminAccess(user:any):Promise<boolean>{
+ if(user?.app_metadata?.role==="admin")return true;
+ const {data,error}=await admin.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ return !error&&!!data;
+}
 async function getUser(req: Request) {
   const authorization = req.headers.get("Authorization");
   if (!authorization) throw new Error("Please sign in.");
@@ -234,12 +239,12 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "admin-countries") {
       const user = await getUser(req);
-      if (user.app_metadata?.role !== "admin") return json({ success:false,error:"Administrator access is required." },403);
+      if (!(await hasAdminAccess(user))) return json({ success:false,error:"Administrator access is required." },403);
       return json(await countries(str(body?.engine,"1")));
     }
     if (action === "admin-services") {
       const user = await getUser(req);
-      if (user.app_metadata?.role !== "admin") return json({ success:false,error:"Administrator access is required." },403);
+      if (!(await hasAdminAccess(user))) return json({ success:false,error:"Administrator access is required." },403);
       const country = str(body?.country,body?.country_iso).toUpperCase();
       const mode = str(body?.mode).toLowerCase();
       const engine = str(body?.engine,"1");
