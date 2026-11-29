@@ -17,8 +17,8 @@ function render(){
 function setHeaders(names){headers=names;const tr=document.createElement("tr");names.forEach(name=>{const th=document.createElement("th");th.textContent=name;tr.append(th);});$("admin-table-head").replaceChildren(tr);}
 async function customers(){
  const [list,countResult]=await Promise.all([
-  supabase.from("profiles").select("id,full_name,phone,referral_code,referred_by,created_at").order("created_at",{ascending:false}).limit(1000),
-  supabase.from("profiles").select("id",{count:"exact",head:true})
+  supabase.from("profiles").select("id,full_name,phone,referral_code,referred_by,created_at").is("deleted_at",null).order("created_at",{ascending:false}).limit(1000),
+  supabase.from("profiles").select("id",{count:"exact",head:true}).is("deleted_at",null)
  ]);
  if(list.error)throw list.error;if(countResult.error)throw countResult.error;
  rows=list.data||[];
