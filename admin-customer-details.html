@@ -8,7 +8,7 @@
 <div class="detail-grid"><article class="detail-card"><small>Main wallet balance</small><strong id="main-balance">—</strong></article><article class="detail-card"><small>Wallet transactions</small><strong id="transaction-count">—</strong></article><article class="detail-card"><small>Purchases / orders</small><strong id="purchase-count">—</strong></article></div>
 <section class="panel detail-section"><h2>Main wallet</h2><p class="muted">Balance is calculated from posted wallet ledger entries (credits minus debits).</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Wallet ID</th><th>Currency</th><th>Created</th><th>Ledger balance</th></tr></thead><tbody id="wallet-body"><tr><td>Loading…</td></tr></tbody></table></div></section>
 <section class="panel detail-section">
-<h2>Customer account actions</h2>
+<h2>Customer account actions</h2><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px"><button id="login-as-customer" class="btn secondary" type="button">Login as customer</button><button id="delete-customer" class="btn" type="button" style="background:#8b2635">Delete customer</button></div><p class="muted">Customer view opens in a separate tab, keeping your admin session active. Deleting disables sign-in and removes profile contact details; financial and order records remain for audit history.</p>
 <div class="detail-meta" style="align-items:start">
 <form id="admin-wallet-adjust-form" class="detail-section" style="display:grid;gap:10px">
 <strong>Credit or deduct wallet</strong>
@@ -43,7 +43,7 @@ function note(message){const n=$("admin-page-message");n.hidden=false;n.textCont
 async function load(){
  if(!id){note("Customer ID is missing from the page link.");return;}
  const [p,w,l,f,o]=await Promise.all([
-  supabase.from("profiles").select("id,full_name,phone,referral_code,referred_by,created_at,updated_at").eq("id",id).maybeSingle(),
+  supabase.from("profiles").select("id,full_name,phone,referral_code,referred_by,created_at,updated_at,deleted_at").eq("id",id).maybeSingle(),
   supabase.from("wallets").select("id,user_id,currency,created_at").eq("user_id",id).order("created_at",{ascending:false}),
   supabase.from("wallet_ledger").select("id,wallet_id,entry_type,amount_kobo,reference,description,status,related_entry_id,metadata,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(1000),
   supabase.from("funding_transactions").select("id,amount_kobo,currency,gateway,gateway_reference,status,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(500),
@@ -54,7 +54,7 @@ async function load(){
  const profile=p.data,ledger=l.data||[],funds=f.data||[],orders=o.data||[];
  $("customer-title").textContent=profile.full_name||"Unnamed customer";
  $("customer-subtitle").textContent=profile.phone||"Customer account details";
- const fields=[["Customer ID",profile.id],["Phone",profile.phone],["Referral code",profile.referral_code],["Referred by",profile.referred_by],["Joined",date(profile.created_at)],["Last profile update",date(profile.updated_at)]];
+ const fields=[["Customer ID",profile.id],["Phone",profile.phone],["Referral code",profile.referral_code],["Referred by",profile.referred_by],["Joined",date(profile.created_at)],["Last profile update",date(profile.updated_at)],["Account status",profile.deleted_at?"Deleted / access disabled":"Active"]];
  const meta=$("customer-profile");meta.replaceChildren();fields.forEach(([label,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value||"—";box.append(small,strong);meta.append(box);});
  const posted=ledger.filter(x=>(x.status||"").toLowerCase()==="posted");
  const balance=posted.reduce((sum,x)=>sum+(x.entry_type==="credit"?1:x.entry_type==="debit"?-1:0)*Number(x.amount_kobo||0),0);
@@ -88,6 +88,25 @@ $("admin-customer-notify-form").addEventListener("submit",async event=>{
   const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Notification sent to this customer.";event.currentTarget.reset();
  }catch(error){note(error.message||"Could not send the customer notification.");}
  finally{button.disabled=false;button.textContent="Send notification";}
+});
+
+$("login-as-customer").addEventListener("click",async()=>{
+ const tab=window.open("about:blank","_blank");
+ if(!tab){note("Allow pop-ups for this site so the customer account can open in a separate tab.");return;}
+ const button=$("login-as-customer");button.disabled=true;button.textContent="Preparing…";
+ try{const {data,error}=await supabase.functions.invoke("admin-customer-actions",{body:{action:"login-as-customer",user_id:id}});if(error)throw error;if(!data?.token_hash)throw new Error(data?.error||"Could not prepare the customer session.");
+  const url=new URL("admin-impersonate.html",location.href);url.searchParams.set("admin_view","1");url.searchParams.set("token_hash",data.token_hash);tab.location.href=url.toString();
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Opening the customer account in a separate tab.";
+ }catch(error){tab.close();note(error.message||"Could not open this customer account.");}
+ finally{button.disabled=false;button.textContent="Login as customer";}
+});
+$("delete-customer").addEventListener("click",async()=>{
+ if(!window.confirm("Delete this customer account? They will no longer be able to sign in. Their personal profile details will be anonymised, while wallet and order records are retained for financial audit history. This cannot be undone."))return;
+ const button=$("delete-customer");button.disabled=true;button.textContent="Deleting…";
+ try{const {data,error}=await supabase.functions.invoke("admin-customer-actions",{body:{action:"delete-customer",user_id:id}});if(error)throw error;if(!data?.deleted)throw new Error(data?.error||"The customer account was not deleted.");
+  const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Customer access disabled and profile details anonymised. Financial records were retained.";
+  window.setTimeout(()=>location.href="admin-customers.html",1200);
+ }catch(error){note(error.message||"Could not delete this customer.");button.disabled=false;button.textContent="Delete customer";}
 });
 load().catch(error=>{console.error(error);note(error.message||"Unable to load this customer's account details. Check administrator permissions.");});
 </script><script type="module" src="admin-nav.js?v=admin-nav-v2-20261127"></script></body></html>
