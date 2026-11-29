@@ -122,7 +122,8 @@ async function quote(provider:string,country:string,service:string,serviceName:s
   if(provider==="virtualsms"&&country==="US")throw new Error("USA orders must use Fetch SMS or TextVerified.");
   const board=await loadSmsBoardConfig(),serverKey=provider==="smsbower"?"server2":provider==="textverified"?"usa-tab":"server1";
   if(board.servers?.[serverKey]?.enabled===false)throw new Error("This SMS server is currently disabled.");
-  if(board.services?.[serverKey+"|"+country+"|"+service]===false)throw new Error("This service is currently disabled.");
+  const serviceConfigCode=provider==="smsbower"?service.split("|")[0]:service;
+  if(board.services?.[serverKey+"|"+country+"|"+serviceConfigCode]===false)throw new Error("This service is currently disabled.");
   if(provider==="smsbower"){
     const [serviceCode,countryId]=service.split("|");
     if(!serviceCode||!/^d+$/.test(countryId||""))throw new Error("Refresh the service list and choose again.");
