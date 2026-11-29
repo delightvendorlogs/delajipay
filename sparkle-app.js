@@ -168,7 +168,7 @@ function popularServiceRank(service){
  }
  return POPULAR_SERVICE_ORDER.length;
 }
-function customerPoolLabel(value,fallback){return String(value||fallback||"").replace(/\beconomy\b/gi,"Cheaper");}
+function customerPoolLabel(value,fallback){return String(value||fallback||"").replace(/\beconomy\b/gi,"Cheapest");}
 function sortServicesPopularFirst(services){
  return (services||[]).map((service,index)=>({service,index,rank:popularServiceRank(service)}))
   .sort((a,b)=>a.rank-b.rank||a.index-b.index).map(entry=>entry.service);
