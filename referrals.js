@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 const supabase = createClient(
   "https://fgkkzxfaxgkkcbkwbamx.supabase.co",
   "sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: sessionStorage.getItem("bjverify-admin-impersonation") === "1" ? "bjverify-admin-impersonation-auth-token" : undefined } }
 );
 const $ = (id) => document.getElementById(id);
 const money = (kobo) => new Intl.NumberFormat("en-NG", { style:"currency", currency:"NGN", minimumFractionDigits:2 }).format(Number(kobo || 0) / 100);
