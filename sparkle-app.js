@@ -8,7 +8,34 @@ const countrySelect=document.querySelector("#country-select"),serviceSelect=docu
 let countries=[],serviceResults=[],selectedCountry="US",selectedCountryName="United States",activeCatalog="usa",catalogRequest=0,selectedService=null;
 let activeEngine="1";
 
+
 const money=kobo=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(kobo||0)/100);
+const shownCodePopupOrders=new Set();
+function showNumberPopup(order,mode="purchase"){
+ if(!order)return;
+ document.getElementById("bjverify-number-popup")?.remove();
+ if(!document.getElementById("bjverify-number-popup-style")){
+  const style=document.createElement("style");style.id="bjverify-number-popup-style";
+  style.textContent="#bjverify-number-popup{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#020916c9;backdrop-filter:blur(7px)}#bjverify-number-popup .number-popup-card{width:min(100%,460px);max-height:min(88vh,760px);overflow:auto;padding:22px;border:1px solid #3c6585;border-radius:20px;background:linear-gradient(145deg,#142b49,#09182d);color:#edf7ff;box-shadow:0 24px 80px #000a}#bjverify-number-popup .number-popup-top{display:flex;align-items:center;justify-content:space-between;gap:12px}#bjverify-number-popup .number-popup-eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#7fe2f5}#bjverify-number-popup h2{margin:7px 0 15px;font:800 23px Manrope,sans-serif}#bjverify-number-popup .number-popup-meta{color:#a9bfd5;font-size:12px;line-height:1.6}#bjverify-number-popup .number-popup-number{margin-top:15px;padding:15px;border:1px solid #3d6b8a;border-radius:13px;background:#0b1b30}#bjverify-number-popup small{display:block;color:#8bdff2;font-size:9px;font-weight:850;letter-spacing:1px}#bjverify-number-popup .number-popup-number strong{display:block;margin-top:6px;font:800 24px Manrope;overflow-wrap:anywhere}#bjverify-number-popup .number-popup-code{margin-top:12px;padding:14px;border:1px dashed #6bcde1;border-radius:12px;background:#103247}#bjverify-number-popup .number-popup-code strong{display:block;margin-top:6px;font:850 27px Manrope;letter-spacing:2px;color:#a5f1ff;overflow-wrap:anywhere}#bjverify-number-popup .number-popup-sms{margin-top:12px;padding:13px;border:1px solid #304c69;border-radius:12px;background:#0b1a2d}#bjverify-number-popup .number-popup-sms p{margin:7px 0 0;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}#bjverify-number-popup .number-popup-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}#bjverify-number-popup .number-popup-actions button{flex:1;min-width:120px}";
+  document.head.append(style);
+ }
+ const overlay=document.createElement("div");overlay.id="bjverify-number-popup";overlay.setAttribute("role","presentation");
+ const card=document.createElement("section");card.className="number-popup-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-labelledby","bjverify-number-popup-title");
+ const top=document.createElement("div");top.className="number-popup-top";const eyebrow=document.createElement("span");eyebrow.className="number-popup-eyebrow";eyebrow.textContent="BJVERIFY · VIRTUAL NUMBER";
+ const status=document.createElement("span");status.className="activity-status";status.textContent=String(order.status||"waiting").toUpperCase();top.append(eyebrow,status);
+ const title=document.createElement("h2");title.id="bjverify-number-popup-title";title.textContent=mode==="code"?"Your verification code has arrived":"Number purchased successfully";
+ const meta=document.createElement("p");meta.className="number-popup-meta";const identity=document.createElement("strong");appendServiceIcon(identity,{name:order.service_name,icon:order.service_icon});identity.append(document.createTextNode(order.service_name||"Virtual number"));meta.append(identity,document.createElement("br"),document.createTextNode(countryFlag(order.country_iso)+" "+(order.country_name||"Destination")));
+ const number=document.createElement("div");number.className="number-popup-number";const numberLabel=document.createElement("small");numberLabel.textContent="YOUR PURCHASED NUMBER";const numberValue=document.createElement("strong");numberValue.textContent=order.phone_number||"Your number is being confirmed…";number.append(numberLabel,numberValue);
+ card.append(top,title,meta,number);
+ if(order.otp_code){const code=document.createElement("div");code.className="number-popup-code";const label=document.createElement("small");label.textContent="VERIFICATION CODE";const value=document.createElement("strong");value.textContent=order.otp_code;code.append(label,value);card.append(code);}
+ if(order.sms_text){const sms=document.createElement("div");sms.className="number-popup-sms";const label=document.createElement("small");label.textContent="FULL SMS MESSAGE";const message=document.createElement("p");message.textContent=order.sms_text;sms.append(label,message);card.append(sms);}
+ const actions=document.createElement("div");actions.className="number-popup-actions";
+ if(order.otp_code){const copy=document.createElement("button");copy.type="button";copy.className="app-button secondary";copy.textContent="Copy code";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.otp_code);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});actions.append(copy);}
+ const inbox=document.createElement("button");inbox.type="button";inbox.className="app-button";inbox.textContent="Open SMS inbox";inbox.addEventListener("click",()=>location.href="inbox.html");
+ const close=document.createElement("button");close.type="button";close.className="app-button secondary";close.textContent="Close";close.addEventListener("click",()=>overlay.remove());
+ actions.append(inbox,close);card.append(actions);overlay.append(card);overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});document.body.append(overlay);close.focus();
+}
+
 function safeCustomerError(error){const message=String(error?.message||"");if(/out of stock|no numbers? available|sold out|temporarily unavailable/i.test(message))return "Number currently unavailable. Please try again.";if(/fetchsms|textverified|virtualsms|smsbower|provider|api key|credential|service code|country id|http\s*\d{3}/i.test(message))return "We could not complete that request. Please try again.";return message||"We could not complete that request. Please try again.";}
 function note(parent,message){if(!parent)return;const p=document.createElement("div");p.className="app-empty";p.textContent=message;parent.replaceChildren(p);}
 function fillSelect(select,items,placeholder,valueOf,labelOf,disabled=false){
@@ -242,7 +269,7 @@ function renderSelectedService(){
    buy.onclick=async()=>{
     if(!await askConfirm({title:"Confirm number purchase",message:"Get a "+selectedCountryName+" number for "+service.name+" at "+money(quote.customer_price_kobo)+"?",note:"Your wallet will only be charged if the provider confirms the order.",confirmText:"Continue to buy"}))return;
     buy.disabled=true;buy.textContent="Processing…";
-    try{const purchase=await invokeOrder({action:"purchase",catalogue:activeCatalog,country_iso:selectedCountry,country_name:selectedCountryName,service_ref:service.ref,pool_id:selectedPoolId,engine:activeEngine},{"Idempotency-Key":crypto.randomUUID()});result.textContent=purchase.order?.phone_number?"Your number: "+purchase.order.phone_number:"Your number request is being confirmed.";buy.textContent="Open SMS inbox";buy.disabled=false;buy.onclick=()=>location.href="inbox.html";}
+    try{const purchase=await invokeOrder({action:"purchase",catalogue:activeCatalog,country_iso:selectedCountry,country_name:selectedCountryName,service_ref:service.ref,pool_id:selectedPoolId,engine:activeEngine},{"Idempotency-Key":crypto.randomUUID()});result.textContent=purchase.order?.phone_number?"Your number: "+purchase.order.phone_number:"Your number request is being confirmed.";showNumberPopup(purchase.order||{country_iso:selectedCountry,country_name:selectedCountryName,service_name:service.name,service_icon:service.icon,status:"waiting",phone_number:null});buy.textContent="Open SMS inbox";buy.disabled=false;buy.onclick=()=>location.href="inbox.html";}
     catch(error){result.textContent=safeCustomerError(error);buy.disabled=false;buy.textContent="Try again";}
    };
   }catch(error){result.textContent=safeCustomerError(error);}
@@ -299,7 +326,7 @@ async function loadSmsOrders(){
  const box=document.querySelector("#sms-orders");if(!box)return;
  note(box,"Loading your SMS orders…");
  try{
-  const data=await invokeOrder({action:"orders"});const orders=data.orders||[];box.replaceChildren();
+  const data=await invokeOrder({action:"orders"});const orders=data.orders||[];box.replaceChildren();const latestCodeOrder=orders.find(order=>order.otp_code||order.sms_text);if(latestCodeOrder&&!shownCodePopupOrders.has(latestCodeOrder.id)){const receivedAt=new Date(latestCodeOrder.code_received_at||latestCodeOrder.created_at).getTime();if(Number.isFinite(receivedAt)&&Date.now()-receivedAt<10*60*1000){shownCodePopupOrders.add(latestCodeOrder.id);showNumberPopup(latestCodeOrder,"code");}}
   if(!orders.length){note(box,"No number purchases yet. Choose a supported country to get started.");return;}
   box.className="app-list";
   const pendingOrders=orders.filter(order=>["waiting","unknown","creating"].includes(order.status)).slice(0,5);
