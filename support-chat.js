@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
-const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true}});
+const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true,storageKey:sessionStorage.getItem("bjverify-admin-impersonation")==="1"?"bjverify-admin-impersonation-auth-token":undefined}});
 const $=s=>document.querySelector(s),feedback=(m,bad=false)=>{$("#support-feedback").textContent=m;$("#support-feedback").style.color=bad?"#a33":"var(--muted)";};
 const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){location.replace("login.html?next=support.html");throw new Error("Authentication required");}
 let activeId=null,conversations=[],renderVersion=0,typingTimer=null,typingActive=false;
