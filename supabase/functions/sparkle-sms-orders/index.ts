@@ -143,8 +143,10 @@ async function quote(provider:string,country:string,service:string,serviceName:s
       const poolRule=board.pool_pricing?.["server2|"+country+"|"+serviceCode+"|"+p.id]||rule;
       const poolMarkup=num(poolRule?.markup_percent,markup);
       const price=poolRule?.pricing_mode==="fixed"&&poolRule.fixed_price_kobo?num(poolRule.fixed_price_kobo):Math.ceil(p.cost*fx*(1+poolMarkup/100)*100);
-      return {id:p.id,label:board.pool_tiers?.["server2|"+country+"|"+serviceCode+"|"+p.id]||("Pool "+(i+1)),providerUsd:p.cost,stock:p.stock,customerPriceKobo:price};
+      return {id:p.id,label:board.pool_tiers?.["server2|"+country+"|"+serviceCode+"|"+p.id]||("Pool "+(i+1)),tier:board.pool_tiers?.["server2|"+country+"|"+serviceCode+"|"+p.id]||"",providerUsd:p.cost,stock:p.stock,customerPriceKobo:price};
     });
+    const preferredTier=str(board.preferred_tiers?.["server2|"+country+"|"+serviceCode]);
+    if(preferredTier)poolsList.sort((a:any,b:any)=>a.tier===preferredTier?-1:b.tier===preferredTier?1:0);
     const providerCostNgn=pool.cost*fx,poolRule=board.pool_pricing?.["server2|"+country+"|"+serviceCode+"|"+pool.id]||rule,poolMarkup=num(poolRule?.markup_percent,markup);
     const customerPriceKobo=poolRule?.pricing_mode==="fixed"&&poolRule.fixed_price_kobo?num(poolRule.fixed_price_kobo):Math.ceil(providerCostNgn*(1+poolMarkup/100)*100);
     return {provider,providerUsd:pool.cost,fx,providerCostKobo:Math.ceil(providerCostNgn*100),customerPriceKobo,markupPercent:poolMarkup,available:true,availabilityCount:pool.stock,serviceName:serviceName||serviceCode,providerId:pool.id,countryId,pools:poolsList};
