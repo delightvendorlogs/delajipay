@@ -219,7 +219,19 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(()=>({}));
     const action = str(body?.action).toLowerCase();
     if (action === "countries") return json(await countries(str(body?.engine,"1"),str(body?.country_id)));
-    if (action === "services") return json(await services(str(body?.country,body?.country_iso), str(body?.mode).toLowerCase(),false,str(body?.engine,"1"),str(body?.country_id)));
+    if (action === "services") {
+      const country = str(body?.country,body?.country_iso).toUpperCase();
+      const mode = str(body?.mode).toLowerCase();
+      const engine = str(body?.engine,"1");
+      const result = await services(country,mode,false,engine,str(body?.country_id));
+      const serverKey = mode==="usa" && country==="US" ? "usa-tab" : engine==="2" ? "server2" : "server1";
+      const {data:settings,error:settingsError}=await admin.from("platform_settings").select("sms_board_config").eq("singleton",true).single();
+      if(settingsError)throw new Error("SMS board settings could not be loaded.");
+      const config=settings?.sms_board_config||{};
+      if(config.servers?.[serverKey]?.enabled===false)result.services=[];
+      else result.services=(result.services||[]).filter((item:any)=>config.services?.[serverKey+"|"+country+"|"+item.code]!==false);
+      return json(result);
+    }
     if (action === "admin-countries") {
       const user = await getUser(req);
       if (user.app_metadata?.role !== "admin") return json({ success:false,error:"Administrator access is required." },403);
