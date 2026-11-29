@@ -18,7 +18,7 @@ function paint(){
   const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("small"),stamp=document.createElement("small");
   title.textContent=item.title;detail.textContent=item.detail||item.reference||"Wallet activity";stamp.textContent=date(item.created_at);
   info.append(title,detail,stamp);
-  const amount=document.createElement("b");amount.className="wallet-activity-amount "+(item.kind==="credit"?"in":"out");amount.textContent=(item.kind==="credit"?"+":"−")+money(item.amount_kobo);
+  const amount=document.createElement("b");amount.className="wallet-activity-amount "+(item.kind==="credit"?"in":"out");amount.textContent=(item.direction==="credit"?"+":"−")+money(item.amount_kobo);amount.classList.toggle("in",item.direction==="credit");amount.classList.toggle("out",item.direction!=="credit");
   card.append(info,amount);box.append(card);
  }
 }
@@ -32,25 +32,26 @@ async function load(){
   supabase.from("service_orders").select("id,service_code,amount_kobo,status,recipient,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500)
  ]);
  for(const r of [ledger,funding,sms,services])if(r.error)throw r.error;
- const rows=ledger.data||[],ledgerIds=new Set(rows.map(x=>x.id)),combined=[];
+ const rows=ledger.data||[],ledgerIds=new Set(rows.map(x=>x.id)),ledgerById=new Map(rows.map(x=>[x.id,x])),combined=[];
  for(const x of rows){
-  const reversal=x.entry_type==="reversal";
-  combined.push({id:x.id,kind:x.entry_type==="credit"?"credit":x.entry_type==="debit"?"debit":reversal?"reversal":"debit",title:reversal?"Wallet reversal":x.entry_type==="credit"?"Wallet credit":"Wallet debit",detail:x.description||x.reference||"Wallet ledger entry",reference:x.reference||"",amount_kobo:x.amount_kobo,created_at:x.created_at,status:x.status});
+  const reversal=x.entry_type==="reversal",original=reversal?ledgerById.get(x.related_entry_id):null;
+  const direction=reversal?(original?.entry_type==="debit"?"credit":"debit"):x.entry_type;
+  combined.push({id:x.id,kind:reversal?"reversal":x.entry_type==="credit"?"credit":"debit",direction,title:reversal?"Wallet reversal":x.entry_type==="credit"?"Wallet credit":"Wallet debit",detail:x.description||x.reference||"Wallet ledger entry",reference:x.reference||"",amount_kobo:x.amount_kobo,created_at:x.created_at,status:x.status});
  }
  for(const x of funding.data||[]){
   if(x.credited_ledger_id&&ledgerIds.has(x.credited_ledger_id))continue;
   if(String(x.status||"").toLowerCase()==="success"||String(x.status||"").toLowerCase()==="successful")continue;
-  combined.push({id:"fund-"+x.id,kind:"credit",title:"Wallet funding · "+(x.gateway||"Payment gateway"),detail:""+(x.gateway_reference||x.status||"Funding pending"),reference:x.gateway_reference||"",amount_kobo:x.amount_kobo,created_at:x.created_at,status:x.status});
+  combined.push({id:"fund-"+x.id,kind:"credit",direction:"credit",title:"Wallet funding · "+(x.gateway||"Payment gateway"),detail:""+(x.gateway_reference||x.status||"Funding pending"),reference:x.gateway_reference||"",amount_kobo:x.amount_kobo,created_at:x.created_at,status:x.status});
  }
  for(const x of sms.data||[]){
   if(x.debit_ledger_id&&ledgerIds.has(x.debit_ledger_id))continue;
-  combined.push({id:"sms-"+x.id,kind:"debit",title:(x.service_name||"Virtual number")+" · "+(x.country_name||"SMS number"),detail:(x.phone_number||"Number pending")+" · "+x.status,reference:x.id,amount_kobo:x.customer_price_kobo,created_at:x.created_at});
+  combined.push({id:"sms-"+x.id,kind:"debit",direction:"debit",title:(x.service_name||"Virtual number")+" · "+(x.country_name||"SMS number"),detail:(x.phone_number||"Number pending")+" · "+x.status,reference:x.id,amount_kobo:x.customer_price_kobo,created_at:x.created_at});
  }
  for(const x of services.data||[]){
   const hasMatching=rows.some(l=>l.entry_type==="debit"&&(l.reference===x.id||l.metadata?.service_order_id===x.id));
   if(hasMatching)continue;
   const recipient=typeof x.recipient==="string"?x.recipient:JSON.stringify(x.recipient||{});
-  combined.push({id:"service-"+x.id,kind:"debit",title:"Service purchase · "+(x.service_code||"Service"),detail:recipient+" · "+x.status,reference:x.id,amount_kobo:x.amount_kobo,created_at:x.created_at});
+  combined.push({id:"service-"+x.id,kind:"debit",direction:"debit",title:"Service purchase · "+(x.service_code||"Service"),detail:recipient+" · "+x.status,reference:x.id,amount_kobo:x.amount_kobo,created_at:x.created_at});
  }
  entries=combined.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  paint();
