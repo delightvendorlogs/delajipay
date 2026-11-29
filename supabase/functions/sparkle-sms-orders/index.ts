@@ -35,12 +35,12 @@ function num(v: unknown, fallback = 0): number { const n = Number(v); return Num
 function customerProviderError(error: unknown): "insufficient_funds" | "out_of_stock" | "" {
   const value = error as any;
   const detail = [value?.message, value?.data?.message, value?.data?.error, value?.data?.detail, value?.data?.code, JSON.stringify(value?.data ?? {})].filter(Boolean).join(" ").toLowerCase();
-  if (/(insufficient|not enough|low)\s+(funds?|balance|credits?)|\b(balance|credit)\s+(is\s+)?(too\s+low|insufficient)|\binsufficient_funds?\b|\bno credits?\b/.test(detail)) return "insufficient_funds";
+  if (/(insufficient|not enough|low)\s+(funds?|balance|credits?)|\b(balance|credit)\s+(is\s+)?(too\s+low|insufficient)|\binsufficient_funds?\b|\bno[ _-]?balance\b|\bno credits?\b|\baccount balance too low\b/.test(detail)) return "insufficient_funds";
   if (/(out of stock|no stock|sold out|temporarily unavailable|service.{0,35}(unavailable|not available|stopped|disabled|inactive)|(?:unavailable|stopped|disabled|inactive).{0,35}service|no numbers? available|no inventory|no_numbers|no_number|max_price_exceeded|no_balance|bad_service|bad_country|bad_key|account_blocked)/.test(detail)) return "out_of_stock";
   return "";
 }
 function customerProviderErrorMessage(kind: "insufficient_funds" | "out_of_stock") {
-  return kind === "insufficient_funds" ? "Insufficient fund. Please contact support." : "Order cannot be served right now. No number was issued. Please try again later.";
+  return kind === "insufficient_funds" ? "This provider is temporarily unable to process purchases. Please try again later." : "Order cannot be served right now. No number was issued. Please try again later.";
 }
 function rows(data: any): any[] {
   if (Array.isArray(data)) return data;
@@ -240,6 +240,11 @@ async function refund(orderId:string,finalStatus:string,reason:string){
   if(error)throw new Error("The provider order ended, but its wallet refund needs review.");
   return data;
 }
+async function discardUnfulfilledOrder(orderId:string,reason:string){
+  const {data,error}=await admin.rpc("sparkle_discard_unfulfilled_sms_order",{p_order_id:orderId,p_reason:reason});
+  if(error)throw new Error("The provider rejected this purchase, but the temporary reservation could not be cleared automatically. Please contact support.");
+  return data;
+}
 async function recoverTextVerifiedOrder(order:any){
  if(order.provider_key!=="textverified"||order.provider_order_id)return order;
  const listed=await tvRequest("/verifications");
@@ -384,7 +389,7 @@ async function actionBuy(body:any,userId:string,req:Request){
   if(provider==="fetchsms")providerData=await fetchRequest("/verifications",{method:"POST",headers:{"Idempotency-Key":idempotencyKey},body:JSON.stringify({service:Number(serviceCode)})},true);
   else if(provider==="textverified")providerData=await tvRequest("/verifications",{method:"POST",headers:{"Idempotency-Key":idempotencyKey},body:JSON.stringify({serviceName,capability:"sms",numberType:"mobile",areaCodeSelectOption:[],carrierSelectOption:[]})});
   else if(provider==="smsbower"){const [smsService,countryId]=serviceCode.split("|");const raw=await smsBowerRequest({action:"getNumberV2",service:smsService,country:countryId,maxPrice:q.providerUsd,providerIds:q.providerId});if(typeof raw==="string"){const parts=raw.split(":");if(parts[0]!=="ACCESS_NUMBER"||parts.length<3){const code=raw.trim().toUpperCase();const unavailable=/^(NO_NUMBERS|NO_NUMBER|MAX_PRICE_EXCEEDED|NO_BALANCE|BAD_KEY|BAD_SERVICE|BAD_COUNTRY|ACCOUNT_BLOCKED)/.test(code);const failure=new Error(unavailable?code:"SMSBower could not complete this request.");if(unavailable)(failure as any).status=409;throw failure;}providerData={activationId:parts[1],phoneNumber:parts.slice(2).join(":")};}else{if(raw?.success===false||raw?.error)throw new Error(str(raw?.error,raw?.message,raw?.code,"Order cannot be served"));providerData=raw;}}else providerData=await virtualRequest("/customer/purchase",{method:"POST",body:JSON.stringify({service:serviceCode,country})});
- }catch(error){const status=num((error as any)?.status),kind=customerProviderError(error);if(kind){await refund(orderId,"failed",kind==="insufficient_funds"?"Provider has insufficient funds":"Provider service is unavailable or out of stock");return json({success:false,error:customerProviderErrorMessage(kind),refunded:true},409);}if(status>=400&&status<500){await refund(orderId,"failed","Provider rejected number purchase");return json({success:false,error:"Order cannot be served right now. No number was issued. Please try again later.",refunded:true},409);}await updateOrder(orderId,{status:"unknown",provider_state:"provider_result_unconfirmed"});return json({success:true,pending:true,order_id:orderId,message:"Your number request is being checked. Please do not submit another purchase."},202);}
+ }catch(error){const status=num((error as any)?.status),kind=customerProviderError(error);if(kind==="insufficient_funds"){await discardUnfulfilledOrder(orderId,"Provider reported insufficient funds");return json({success:false,error:customerProviderErrorMessage(kind)},409);}if(kind==="out_of_stock"){await refund(orderId,"failed","Provider service is unavailable or out of stock");return json({success:false,error:customerProviderErrorMessage(kind),refunded:true},409);}if(status>=400&&status<500){await refund(orderId,"failed","Provider rejected number purchase");return json({success:false,error:"Order cannot be served right now. No number was issued. Please try again later.",refunded:true},409);}await updateOrder(orderId,{status:"unknown",provider_state:"provider_result_unconfirmed"});return json({success:true,pending:true,order_id:orderId,message:"Your number request is being checked. Please do not submit another purchase."},202);}
  let providerOrderId=getProviderId(providerData,provider),phone=getPhone(providerData),expiry=getExpiry(providerData);
  if(provider==="textverified"&&!providerOrderId){const selfLink=str(providerData?.href,providerData?.links?.self?.href,providerData?.data?.href,providerData?.data?.links?.self?.href,providerData?._links?.self?.href,findNestedValue(providerData,/^(href|url)$/i));if(selfLink){try{const linkUrl=new URL(selfLink,TEXTVERIFIED_BASE);if(["www.textverified.com","textverified.com"].includes(linkUrl.hostname)&&linkUrl.pathname.startsWith("/api/pub/v2/")){const details=await tvRequest(linkUrl.pathname+linkUrl.search);providerOrderId=getProviderId(details,provider);phone=phone||getPhone(details);expiry=expiry||getExpiry(details);}}catch(error){console.error("Reservation detail lookup failed:",error instanceof Error?error.message:"unknown error");}}}
  if(provider==="textverified"&&!providerOrderId){try{const recovered=await recoverTextVerifiedOrder(await ownOrder(orderId,userId));providerOrderId=recovered.provider_order_id||"";phone=phone||recovered.phone_number||"";expiry=expiry||recovered.expires_at||null;}catch(error){console.warn("TextVerified immediate number lookup deferred:",error instanceof Error?error.message:"unknown error");}}
