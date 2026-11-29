@@ -24,6 +24,39 @@ function options(select,items,placeholder,value,label){
  select.replaceChildren(new Option(placeholder,""));
  for(const item of items)select.add(new Option(label(item),value(item)));
 }
+
+function searchableSelect(select){
+ if(!select||select.dataset.searchableReady==="true")return;
+ select.dataset.searchableReady="true";
+ const wrap=document.createElement("div");wrap.className="board-search-select";
+ const input=document.createElement("input");input.type="search";input.autocomplete="off";input.placeholder="Search country or service…";input.setAttribute("aria-label","Search "+(select.id.includes("country")?"countries":"services"));input.setAttribute("aria-expanded","false");
+ const list=document.createElement("div");list.className="board-search-options";list.hidden=true;list.setAttribute("role","listbox");
+ wrap.append(input,list);select.insertAdjacentElement("beforebegin",wrap);select.hidden=true;select.setAttribute("aria-hidden","true");
+ const close=()=>{list.hidden=true;input.setAttribute("aria-expanded","false");};
+ const choose=option=>{if(!option)return;select.value=option.value;input.value=option.textContent.trim();close();select.dispatchEvent(new Event("change",{bubbles:true}));};
+ const render=()=>{
+  const q=input.value.trim().toLocaleLowerCase();
+  list.replaceChildren();
+  const matches=[...select.options].filter(o=>o.value&&o.textContent.toLocaleLowerCase().includes(q)).slice(0,80);
+  if(!matches.length){const empty=document.createElement("div");empty.className="board-search-empty";empty.textContent="No matching results";list.append(empty);}
+  else matches.forEach(option=>{const button=document.createElement("button");button.type="button";button.className="board-search-option";button.setAttribute("role","option");button.textContent=option.textContent.trim();button.addEventListener("click",()=>choose(option));list.append(button);});
+  list.hidden=false;input.setAttribute("aria-expanded","true");
+ };
+ const sync=()=>{const option=select.selectedOptions?.[0];input.value=option&&option.value?option.textContent.trim():"";};
+ input.addEventListener("focus",render);input.addEventListener("input",render);
+ input.addEventListener("keydown",event=>{if(event.key==="Escape"){close();sync();}else if(event.key==="Enter"){event.preventDefault();const first=list.querySelector(".board-search-option");if(first){const option=[...select.options].find(o=>o.textContent.trim()===first.textContent);choose(option);}}else if(event.key==="ArrowDown"&&list.hidden){render();}});
+ input.addEventListener("blur",()=>{window.setTimeout(close,140);});
+ select.addEventListener("change",sync);
+ new MutationObserver(()=>{sync();if(!list.hidden)render();}).observe(select,{childList:true,subtree:true,characterData:true});
+ sync();
+}
+function addBoardSearchStyles(){
+ if(document.getElementById("board-search-select-styles"))return;
+ const style=document.createElement("style");style.id="board-search-select-styles";
+ style.textContent=".board-search-select{position:relative;width:100%;min-width:0}.board-search-select input{width:100%;min-height:43px;padding:10px 12px;border:1px solid #38516f;border-radius:9px;background:#0a1830;color:#eef6ff;font:inherit;outline:none}.board-search-select input:focus{border-color:#60c7e6;box-shadow:0 0 0 3px #35b8e51c}.board-search-options{position:absolute;z-index:200;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow:auto;padding:5px;border:1px solid #38516f;border-radius:10px;background:#0b192b;box-shadow:0 14px 35px #0009}.board-search-options[hidden]{display:none}.board-search-option{display:block;width:100%;padding:10px;border:0;border-radius:7px;background:transparent;color:#eaf3ff;text-align:left;font:inherit;cursor:pointer}.board-search-option:hover,.board-search-option:focus{background:#183654;outline:none}.board-search-empty{padding:12px;color:#9aabc4;font-size:12px}";
+ document.head.append(style);
+}
+
 function serverKeyFrom(id){return $(id).value;}
 function engineFor(server){return server==="server2"?"2":"1";}
 async function loadCountries(server,select){
@@ -167,6 +200,8 @@ $("save-preferred-tier").addEventListener("click",async()=>{
  catch(e){note(e.message,"error");}
  finally{button.disabled=false;}
 });
+addBoardSearchStyles();
+["price-country","price-service","service-country","pool-country","pool-service"].forEach(id=>searchableSelect($(id)));
 await adminCheck();
 try{await loadConfig();await setupSelects();$("server-price-mode").dispatchEvent(new Event("change"));note("SMS board settings loaded. Server, service, pool and pricing controls are ready.","success");}
 catch(e){note(e.message||"The SMS board could not be loaded.","error");}
