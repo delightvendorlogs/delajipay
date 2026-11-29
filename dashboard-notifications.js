@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
-const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true}});
+const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true,storageKey:sessionStorage.getItem("bjverify-admin-impersonation")==="1"?"bjverify-admin-impersonation-auth-token":undefined}});
 const {data:{user},error}=await supabase.auth.getUser();if(error)console.warn(error.message);
 if(user){
  const style=document.createElement("style");
