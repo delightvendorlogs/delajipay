@@ -226,6 +226,70 @@ async function resolveServiceRef(token:string,catalogue:string,country:string){
  return {provider:expected,code:String(data.code),name:String(data.name),icon:String(data.icon||"")};
 }
 function customerOrder(order:any){return {id:order.id,country_iso:order.country_iso,country_name:order.country_name,service_name:order.service_name,service_icon:order.service_icon||null,phone_number:order.phone_number,customer_price_kobo:order.customer_price_kobo,status:order.status,otp_code:order.otp_code,sms_text:order.sms_text,expires_at:order.expires_at,code_received_at:order.code_received_at,created_at:order.created_at};}
+
+async function loadSmsBoardConfig(){
+ const {data,error}=await admin.from("platform_settings").select("sms_board_config").eq("singleton",true).single();
+ if(error)throw new Error("SMS board settings could not be loaded.");
+ return data?.sms_board_config||{servers:{server1:{enabled:true},server2:{enabled:true,max_pools:100}},services:{},pools:{},server_pricing:{},pool_pricing:{},pool_tiers:{},preferred_tiers:{}};
+}
+async function saveSmsBoardConfig(config:any){
+ const {error}=await admin.from("platform_settings").update({sms_board_config:config,updated_at:new Date().toISOString()}).eq("singleton",true);
+ if(error)throw new Error("SMS board settings could not be saved.");
+}
+async function adminBoardAction(action:string,body:any,user:any){
+ if(user.app_metadata?.role!=="admin")return json({success:false,error:"Administrator access is required."},403);
+ const config=await loadSmsBoardConfig();
+ if(action==="admin-board-get")return json({success:true,config});
+ const server=str(body?.server_key),country=str(body?.country_iso).toUpperCase(),service=str(body?.service_code),poolId=str(body?.pool_id),kind=str(body?.kind);
+ if(action==="admin-board-save"){
+  if(kind==="server"){
+   if(!["server1","server2"].includes(server))return json({success:false,error:"Choose a valid server."},400);
+   config.servers=config.servers||{};config.servers[server]={...(config.servers[server]||{}),enabled:body?.enabled===true};
+   if(server==="server2"&&body?.max_pools!==undefined){const max=Number(body.max_pools);if(!Number.isInteger(max)||max<1||max>100)return json({success:false,error:"Maximum pools must be between 1 and 100."},400);config.servers.server2.max_pools=max;}
+  }else if(kind==="service"){
+   if(!["server1","server2","usa-tab"].includes(server)||!/^[A-Z]{2}$/.test(country)||!service)return json({success:false,error:"Choose a valid service, country and server."},400);
+   config.services=config.services||{};config.services[server+"|"+country+"|"+service]=body?.enabled===true;
+  }else if(kind==="pool"){
+   if(server!=="server2"||!/^[A-Z]{2}$/.test(country)||!service||!poolId)return json({success:false,error:"Choose a valid pool."},400);
+   config.pools=config.pools||{};config.pools[server+"|"+country+"|"+service+"|"+poolId]=body?.enabled===true;
+  }else if(kind==="server-pricing"||kind==="pool-pricing"){
+   if(!["server1","server2","usa-tab"].includes(server)||!/^[A-Z]{2}$/.test(country)||!service)return json({success:false,error:"Choose a valid pricing target."},400);
+   const mode=str(body?.pricing_mode).toLowerCase(),markup=Number(body?.markup_percent),fixed=Math.round(Number(body?.fixed_price_ngn)*100);
+   if(!["markup","fixed"].includes(mode)||(mode==="markup"&&(!Number.isFinite(markup)||markup<0||markup>1000))||(mode==="fixed"&&(!Number.isFinite(fixed)||fixed<=0)))return json({success:false,error:"Enter a valid markup or fixed price."},400);
+   const rule={pricing_mode:mode,markup_percent:mode==="markup"?markup:0,fixed_price_kobo:mode==="fixed"?fixed:null};
+   if(kind==="server-pricing"){config.server_pricing=config.server_pricing||{};config.server_pricing[server+"|"+country+"|"+service]=rule;}
+   else{if(!poolId)return json({success:false,error:"Choose a pool before saving its price."},400);config.pool_pricing=config.pool_pricing||{};config.pool_pricing[server+"|"+country+"|"+service+"|"+poolId]=rule;}
+  }else if(kind==="pool-tier"){
+   if(!poolId||!service||!/^[A-Z]{2}$/.test(country))return json({success:false,error:"Choose a pool before assigning its tier."},400);
+   config.pool_tiers=config.pool_tiers||{};config.pool_tiers["server2|"+country+"|"+service+"|"+poolId]=str(body?.tier).slice(0,40);
+  }else if(kind==="preferred-tier"){
+   if(!service||!/^[A-Z]{2}$/.test(country))return json({success:false,error:"Choose a country and service first."},400);
+   config.preferred_tiers=config.preferred_tiers||{};config.preferred_tiers["server2|"+country+"|"+service]=str(body?.tier).slice(0,40);
+  }else return json({success:false,error:"Unknown SMS board setting."},400);
+  await saveSmsBoardConfig(config);
+  return json({success:true,config});
+ }
+ if(action==="admin-pools"){
+  const countryIso=country,serviceRef=str(body?.service_ref);
+  if(!countryIso||!serviceRef)return json({success:false,error:"Choose a country and service first."},400);
+  const resolved=await resolveServiceRef(serviceRef,"all",countryIso);
+  if(resolved.provider!=="smsbower")return json({success:false,error:"Pools are only available for Server 2."},400);
+  const [serviceCode,countryId]=resolved.code.split("|");
+  const q=await quote("smsbower",countryIso,resolved.code,resolved.name);
+  const max=Math.max(1,Math.min(100,Number(config.servers?.server2?.max_pools)||100));
+  const pools=(q.pools||[]).map((pool:any,index:number)=>{
+   const key="server2|"+countryIso+"|"+serviceCode+"|"+pool.id;
+   const pricing=config.pool_pricing?.[key]||config.server_pricing?.["server2|"+countryIso+"|"+serviceCode]||null;
+   const fx=num(q.fx,0),base=Math.ceil(num(pool.providerUsd)*fx*100);
+   const price=pricing?.pricing_mode==="fixed"&&pricing.fixed_price_kobo?num(pricing.fixed_price_kobo):Math.ceil(base*(1+num(pricing?.markup_percent,100)/100));
+   return {id:String(pool.id),label:config.pool_tiers?.[key]||("Pool "+(index+1)),tier:config.pool_tiers?.[key]||"",stock:pool.stock,provider_cost_usd:pool.providerUsd,customer_price_kobo:price,enabled:config.pools?.[key]!==false,within_display_limit:index<max};
+  });
+  const sorted=[...pools].sort((a:any,b:any)=>{const pref=str(config.preferred_tiers?.["server2|"+countryIso+"|"+serviceCode]);return pref&&a.tier===pref?-1:pref&&b.tier===pref?1:0;});
+  return json({success:true,pools:sorted});
+ }
+ return json({success:false,error:"Unknown SMS board action."},400);
+}
+
 async function actionQuote(body:any){
  const catalogue=str(body?.catalogue).toLowerCase(),country=str(body?.country_iso).toUpperCase();
  const service=await resolveServiceRef(str(body?.service_ref),catalogue,country);
@@ -325,6 +389,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return json({success:false,error:"Method not allowed."},405);
   try{
     const user=await getUser(req),body=await req.json().catch(()=>({})),action=str(body?.action).toLowerCase();
+    if(action==="admin-board-get"||action==="admin-board-save"||action==="admin-pools")return await adminBoardAction(action,body,user);
     if(action==="admin-orders"){
       if(user.app_metadata?.role!=="admin")return json({success:false,error:"Administrator access is required."},403);
       const {data,error}=await admin.from("sparkle_sms_orders").select("id,user_id,provider_key,country_iso,country_name,service_name,service_icon,provider_order_id,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").order("created_at",{ascending:false}).limit(200);
