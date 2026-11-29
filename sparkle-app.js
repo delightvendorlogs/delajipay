@@ -233,7 +233,7 @@ function renderSelectedService(){
      const option=document.createElement("button");option.type="button";option.className="sms-pool-option";option.setAttribute("aria-pressed",String(String(pool.id)===String(selectedPoolId)));
      const top=document.createElement("span");top.className="sms-pool-option-top";
      const name=document.createElement("strong");name.textContent=customerPoolLabel(pool.label,"Pool "+(index+1));
-     const selected=document.createElement("span");selected.className="sms-pool-selected";selected.textContent=String(pool.id)===String(selectedPoolId)?"Recommended":"Select";
+     const selected=document.createElement("span");selected.className="sms-pool-selected";selected.textContent=String(pool.id)===String(selectedPoolId)?"Selected":"Select";
      top.append(name,selected);
      const price=document.createElement("strong");price.className="sms-pool-price";price.textContent=money(pool.customerPriceKobo);
      const stock=document.createElement("small");stock.className="sms-pool-stock";stock.textContent=Number(pool.stock).toLocaleString()+" numbers available";
