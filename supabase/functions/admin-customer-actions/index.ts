@@ -27,8 +27,27 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "").trim().toLowerCase();
     const userId = String(body?.user_id || "").trim();
-    if (!userId) return json({ success: false, error: "Customer account was not specified." }, 400);
+    if (action !== "broadcast-notification" && !userId) return json({ success: false, error: "Customer account was not specified." }, 400);
     if (userId === adminUser.id) return json({ success: false, error: "You cannot perform this action on your own administrator account." }, 400);
+
+    if (action === "broadcast-notification") {
+      const title = String(body?.title || "").trim().slice(0, 140);
+      const message = String(body?.body || "").trim().slice(0, 1200);
+      const category = String(body?.category || "announcement").trim().slice(0, 40);
+      if (!title || !message) return json({ success: false, error: "Enter a notification title and message." }, 400);
+      const { data: profiles, error: profilesError } = await admin.from("profiles").select("id").is("deleted_at", null);
+      if (profilesError) throw profilesError;
+      const recipients = (profiles || []).map((row: { id: string }) => row.id).filter((id: string) => id !== adminUser.id);
+      let sent = 0;
+      for (let i = 0; i < recipients.length; i += 300) {
+        const batch = recipients.slice(i, i + 300).map((id: string) => ({ user_id: id, title, body: message, category }));
+        const { error } = await admin.from("notifications").insert(batch);
+        if (error) throw error;
+        sent += batch.length;
+      }
+      await admin.from("admin_audit_logs").insert({ admin_user_id: adminUser.id, action: "notification_broadcast", target_type: "platform", target_id: null, details: { title, category, recipient_count: sent } });
+      return json({ success: true, sent });
+    }
 
     const { data: targetResult, error: targetError } = await admin.auth.admin.getUserById(userId);
     const target = targetResult?.user;
@@ -45,6 +64,17 @@ Deno.serve(async (req: Request) => {
         details: { email: target.email, method: "one_time_magic_link" },
       });
       return json({ success: true, token_hash: tokenHash, customer_name: target.user_metadata?.full_name || target.email });
+    }
+
+    if (action === "send-notification") {
+      const title = String(body?.title || "").trim().slice(0, 140);
+      const message = String(body?.body || "").trim().slice(0, 1200);
+      const category = String(body?.category || "announcement").trim().slice(0, 40);
+      if (!title || !message) return json({ success: false, error: "Enter a notification title and message." }, 400);
+      const { error } = await admin.from("notifications").insert({ user_id: userId, title, body: message, category });
+      if (error) throw error;
+      await admin.from("admin_audit_logs").insert({ admin_user_id: adminUser.id, action: "customer_notification_sent", target_type: "customer", target_id: userId, details: { title, category } });
+      return json({ success: true, sent: 1 });
     }
 
     if (action === "delete-customer") {
