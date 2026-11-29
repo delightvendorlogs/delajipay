@@ -93,7 +93,7 @@ $("admin-wallet-adjust-form").addEventListener("submit",async event=>{
 $("admin-customer-notify-form").addEventListener("submit",async event=>{
  event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;button.textContent="Sending…";
  try{const payload={user_id:id,title:$("customer-notify-title").value.trim(),body:$("customer-notify-body").value.trim(),category:$("customer-notify-category").value};
-  const {error}=await supabase.from("notifications").insert(payload);if(error)throw error;
+  const {data,error}=await supabase.functions.invoke("admin-customer-actions",{body:{action:"send-notification",...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"Notification was not sent.");
   const box=$("admin-page-message");box.hidden=false;box.dataset.kind="success";box.textContent="Notification sent to this customer.";event.currentTarget.reset();
  }catch(error){note(error.message||"Could not send the customer notification.");}
  finally{button.disabled=false;button.textContent="Send notification";}
