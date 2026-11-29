@@ -35,9 +35,15 @@ Deno.serve(async (req: Request) => {
       const message = String(body?.body || "").trim().slice(0, 1200);
       const category = String(body?.category || "announcement").trim().slice(0, 40);
       if (!title || !message) return json({ success: false, error: "Enter a notification title and message." }, 400);
-      const { data: profiles, error: profilesError } = await admin.from("profiles").select("id").is("deleted_at", null);
-      if (profilesError) throw profilesError;
-      const recipients = (profiles || []).map((row: { id: string }) => row.id).filter((id: string) => id !== adminUser.id);
+      const recipients: string[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data: profiles, error: profilesError } = await admin.from("profiles")
+          .select("id").is("deleted_at", null).order("id", { ascending: true }).range(offset, offset + 999);
+        if (profilesError) throw profilesError;
+        const page = (profiles || []).map((row: { id: string }) => row.id).filter((id: string) => id !== adminUser.id);
+        recipients.push(...page);
+        if (!profiles || profiles.length < 1000) break;
+      }
       let sent = 0;
       for (let i = 0; i < recipients.length; i += 300) {
         const batch = recipients.slice(i, i + 300).map((id: string) => ({ user_id: id, title, body: message, category }));
