@@ -127,7 +127,7 @@ function setCatalog(mode){
  const search=document.querySelector("#service-search");if(search)search.value="";
  catalogRequest++;selectedService=null;servicePicker?.clear();countryPicker?.clear();
  if(requested==="usa"){
-  activeEngine="1";document.querySelectorAll("[data-engine-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.engineTab==="1")));
+  activeEngine="1";const server2Warning=document.querySelector("#server2-warning");if(server2Warning)server2Warning.hidden=true;document.querySelectorAll("[data-engine-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.engineTab==="1")));
   selectedCountry="US";selectedCountryName="United States";
   if(heading)heading.textContent="USA services";if(description)description.textContent="Choose a service to see its customer price.";
   void loadServices("US","United States","usa");
