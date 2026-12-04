@@ -286,3 +286,13 @@ body.bjverify-app .app-header .nav-signout{border:1px solid #344d6d;border-radiu
 
 /* Keep collapsed Server 2 pool options and controls truly hidden. */
 .sms-pool-option[hidden],.sms-pool-toggle[hidden],.sms-pool-grid[hidden],.sms-pool-current[hidden]{display:none!important}
+
+/* Server 2 purchase caution — shown only while Server 2 is selected. */
+.server2-warning{margin:16px 0 0;padding:clamp(18px,3vw,30px);border:2px solid #e9b83d;border-radius:22px;background:linear-gradient(145deg,#302611,#211b10);box-shadow:0 0 0 4px #e9b83d12,inset 0 0 30px #e9b83d08;color:#fff3d0}
+.server2-warning[hidden]{display:none!important}
+.server2-warning h3{display:flex;align-items:center;gap:10px;margin:0 0 17px;color:#ffd45b;font-size:clamp(15px,2.5vw,21px);font-weight:900;line-height:1.35}
+.server2-warning h3 span{font-size:1.25em}
+.server2-warning p{margin:0;color:#f6e9c9;font-size:clamp(13px,1.7vw,16px);line-height:1.8}
+.server2-warning p strong{color:#fff0bd}
+.server2-warning-footer{margin-top:18px;padding-top:17px;border-top:1px solid #9d833d;color:#fff;font-size:clamp(14px,1.8vw,17px);line-height:1.7}
+.server2-warning-footer b{color:#ffd45b}
