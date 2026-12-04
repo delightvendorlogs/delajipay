@@ -104,6 +104,7 @@ function setEngine(engine){
   else {activeEngine=requested;document.querySelectorAll("[data-engine-tab]").forEach(button=>{button.hidden=true;button.disabled=true;});fillSelect(countrySelect,[],"Both servers are currently unavailable",x=>x.code,x=>x.name,true);note(providersBox,"All-country number services are temporarily unavailable. Please check back later.");return;}
  }
  activeEngine=requested;
+ const server2Warning=document.querySelector("#server2-warning");if(server2Warning)server2Warning.hidden=activeEngine!=="2";
  document.querySelectorAll("[data-engine-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.engineTab===activeEngine)));
  catalogRequest++;selectedService=null;servicePicker?.clear();countryPicker?.clear();
  selectedCountry="";selectedCountryName="";
