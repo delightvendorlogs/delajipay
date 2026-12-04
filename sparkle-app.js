@@ -214,6 +214,16 @@ function renderSelectedService(){
     poolHeading.append(poolTitle,poolHint);
     const poolGrid=document.createElement("div");poolGrid.className="sms-pool-grid";
     const poolButtons=[];
+    let showAllPools=false;
+    const poolToggle=document.createElement("button");poolToggle.type="button";poolToggle.className="app-button secondary sms-pool-toggle";
+    const updatePoolVisibility=()=>{
+     const total=poolButtons.length;
+     const visibleLimit=showAllPools?total:5;
+     poolButtons.forEach((button,index)=>{button.hidden=index>=visibleLimit;});
+     poolToggle.hidden=total<=5;
+     poolToggle.textContent=showAllPools?"Show less ↑":"Show all pools ("+total+") ↓";
+     poolToggle.setAttribute("aria-expanded",String(showAllPools));
+    };
     const selectedSummary=document.createElement("div");selectedSummary.className="sms-pool-current";selectedSummary.hidden=true;
     const selectedInfo=document.createElement("div");selectedInfo.className="sms-pool-current-info";
     const selectedName=document.createElement("strong");const selectedMeta=document.createElement("small");
@@ -225,7 +235,7 @@ function renderSelectedService(){
      if(!chosen)return;
      selectedName.textContent=customerPoolLabel(chosen.label,"Selected pool");
      selectedMeta.textContent=money(chosen.customerPriceKobo)+" · "+Number(chosen.stock).toLocaleString()+" numbers available";
-     selectedSummary.hidden=false;poolGrid.hidden=true;
+     selectedSummary.hidden=false;poolGrid.hidden=true;poolToggle.hidden=true;
      poolTitle.textContent="Selected pool";
      poolHint.textContent="Your selected option is ready. You can change it at any time.";
      changePool.hidden=false;
@@ -260,12 +270,19 @@ function renderSelectedService(){
      });
      option.dataset.poolId=String(pool.id);poolButtons.push(option);poolGrid.append(option);
     });
+    poolToggle.addEventListener("click",()=>{
+     showAllPools=!showAllPools;
+     updatePoolVisibility();
+    });
+    updatePoolVisibility();
     changePool.addEventListener("click",()=>{
      selectedSummary.hidden=true;poolGrid.hidden=false;
+     showAllPools=poolButtons.findIndex(button=>button.dataset.poolId===String(selectedPoolId))>=5;
+     updatePoolVisibility();
      poolTitle.textContent="Choose a number pool";
      poolHint.textContent="Compare the price and available numbers, then select the option you prefer.";
     });
-    poolPicker.append(poolHeading,selectedSummary,poolGrid);actions.insertBefore(poolPicker,result);result.textContent="Price "+money(quote.customer_price_kobo);actions.insertBefore(poolPicker,result);result.textContent="Price "+money(quote.customer_price_kobo);
+    poolPicker.append(poolHeading,selectedSummary,poolGrid,poolToggle);actions.insertBefore(poolPicker,result);result.textContent="Price "+money(quote.customer_price_kobo);
    }
    let buy=actions.querySelector("[data-buy-service]");
    if(!buy){buy=document.createElement("button");buy.type="button";buy.className="app-button";buy.dataset.buyService="true";buy.textContent="Get this number";actions.append(buy);}
