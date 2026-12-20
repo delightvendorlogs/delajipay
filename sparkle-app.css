@@ -781,3 +781,55 @@ body.bjverify-app:not(.bjverify-site) .app-header .app-mobile-menu:focus-visible
   outline:3px solid rgba(39,136,223,.25)!important;
   outline-offset:2px!important;
 }
+
+
+/* Final customer navigation and dashboard card contrast corrections. */
+body.bjverify-app .app-header .app-nav,
+body.bjverify-app .topbar .app-nav{
+  background:#fff!important;
+  color:#173b5c!important;
+  border:1px solid #d8e8f6!important;
+  box-shadow:0 18px 44px rgba(23,59,92,.18)!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+body.bjverify-app .app-header .app-nav.open,
+body.bjverify-app .topbar .app-nav.open{display:grid!important}
+body.bjverify-app .app-header .app-nav a,
+body.bjverify-app .topbar .app-nav a{
+  display:flex!important;
+  color:#173b5c!important;
+  background:#fff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-weight:750!important;
+}
+body.bjverify-app .app-header .app-nav a:hover,
+body.bjverify-app .app-header .app-nav a:focus-visible,
+body.bjverify-app .app-header .app-nav a.is-current,
+body.bjverify-app .topbar .app-nav a:hover{
+  background:#eaf4fd!important;color:#176db5!important;
+}
+body.bjverify-app .app-header .app-nav .nav-signout{
+  display:block!important;background:#fff!important;color:#ad394b!important;
+}
+body.dashboard-page .dashboard-quick-card,
+body.dashboard-page .dashboard-catalogue-card{
+  background:#fff!important;border:1px solid #cfe0ef!important;
+  color:#173b5c!important;box-shadow:0 5px 16px rgba(23,59,92,.06)!important;
+}
+body.dashboard-page .dashboard-quick-card strong,
+body.dashboard-page .dashboard-catalogue-copy strong{
+  color:#173b5c!important;font-size:12px!important;font-weight:850!important;
+  opacity:1!important;text-shadow:none!important;
+}
+body.dashboard-page .dashboard-quick-card small,
+body.dashboard-page .dashboard-catalogue-copy small{
+  color:#526f89!important;font-size:10px!important;font-weight:550!important;
+  opacity:1!important;
+}
+body.dashboard-page .dashboard-section-heading h2{color:#173b5c!important}
+body.dashboard-page .dashboard-section-heading p{color:#526f89!important}
+body.dashboard-page .app-mobile-menu{position:relative!important;z-index:1002!important;cursor:pointer!important;pointer-events:auto!important}
+body.dashboard-page #dashboardMenu{z-index:1100!important;pointer-events:none!important}
+body.dashboard-page #dashboardMenu.show{pointer-events:auto!important}
