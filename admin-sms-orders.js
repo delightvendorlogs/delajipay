@@ -1,7 +1,8 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.81.1";
 const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2}).format(Number(k||0)/100),date=v=>v?new Date(v).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}):"—";
-const {data:{session},error:authError}=await supabase.auth.getSession();
+let {data:{session},error:authError}=await supabase.auth.getSession();
+if(session){const refreshed=await supabase.auth.refreshSession();if(!refreshed.error&&refreshed.data?.session)session=refreshed.data.session;else if(refreshed.error){location.replace("login.html?next=admin-sms-orders.html");throw new Error("Your session has expired. Please sign in again.");}}
 if(authError||!session){location.replace("login.html?next=admin-sms-orders.html");throw new Error("Authentication required");}
 let isAdmin=session.user.app_metadata?.role==="admin";
 if(!isAdmin){try{const {data}=await supabase.rpc("is_admin");isAdmin=data===true||data==="true"||(Array.isArray(data)&&data.some(x=>x===true));}catch{}}
