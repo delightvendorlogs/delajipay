@@ -228,14 +228,14 @@ body:not(.bjverify-app) .tile{border:1px solid #2b4261;background:#10213b;border
 .receipt-details dt{color:#91a8c5;font-size:11px}.receipt-details dd{margin:0;color:#eaf3ff;font-size:12px;text-align:right;overflow-wrap:anywhere}
 .profile-avatar{width:66px;height:66px;border-radius:20px;background:linear-gradient(135deg,#237ca3,#1c4e75)!important;color:#e9fbff!important;box-shadow:0 10px 25px #0004;font:800 21px Manrope}
 .profile-hero{padding:10px 0 20px}
-.profile-identity strong{color:#f2f8ff}.profile-identity small{color:#9aafc9}
-.profile-section h2{color:#f2f8ff}
-.profile-action{border-color:#2b4261}
-.profile-action strong{color:#eaf3ff}
-.profile-action small{color:#91a8c5}
-.profile-form input{background:#0a1830!important;color:#eef6ff!important;border:1px solid #38516f!important;border-radius:9px;padding:11px 12px}
-.profile-form label{color:#c5d5e8;font-size:12px;font-weight:650}
-.profile-form h3{color:#edf6ff}
+.profile-identity strong{color:#173b5c!important}.profile-identity small{color:#71869c!important}
+.profile-section h2{color:#173b5c!important}
+.profile-action{border-color:#d8e8f6!important}
+.profile-action strong{color:#173b5c!important}
+.profile-action small{color:#71869c!important}
+.profile-form input{background:#fff!important;color:#173b5c!important;border:1px solid #cbdff0!important;border-radius:9px;padding:11px 12px}
+.profile-form label{color:#355875!important;font-size:12px;font-weight:650}
+.profile-form h3{color:#173b5c!important}
 .profile-page .topbar .brand .brand-mark{width:38px;height:38px;min-width:38px;flex:0 0 38px}
 .profile-page .topbar .brand .brand-word{font-size:20px;color:#f0f7ff}
 @media(max-width:650px){
@@ -622,3 +622,31 @@ body[data-admin-only] .admin-button.primary,body[data-admin-only] .btn,body[data
 body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border-color:#d8e8f6!important}
 body[data-admin-only] .admin-nav-menu-panel a{color:#254966!important}
 body[data-admin-only] .admin-nav-menu-panel a:hover{background:#edf6ff!important;color:#176db5!important}
+
+/* Final legibility corrections for legacy account pages. */
+body:not(.bjverify-site) .profile-identity strong,
+body:not(.bjverify-site) .profile-action strong,
+body:not(.bjverify-site) .profile-section h2,
+body:not(.bjverify-site) .profile-form h3{color:#173b5c!important}
+body:not(.bjverify-site) .profile-identity small,
+body:not(.bjverify-site) .profile-action small{color:#71869c!important}
+body:not(.bjverify-site) .profile-form label{color:#355875!important}
+body:not(.bjverify-site) .profile-form input{background:#fff!important;color:#173b5c!important;border:1px solid #cbdff0!important}
+body:not(.bjverify-site) .profile-avatar{background:#dceeff!important;color:#176db5!important;border:1px solid #b8d8f1!important;box-shadow:0 8px 20px rgba(31,100,158,.10)!important}
+body:not(.bjverify-site) .transaction-row strong,
+body:not(.bjverify-site) .transaction-row b,
+body:not(.bjverify-site) .recent-activity-row strong{color:#173b5c!important}
+body:not(.bjverify-site) .transaction-row span,
+body:not(.bjverify-site) .recent-activity-row small{color:#71869c!important}
+body:not(.bjverify-site) .app-brand-mark,
+body:not(.bjverify-site) .brand-mark{background:#e5f2ff!important;border:1px solid #b8d8f1!important;color:#176db5!important;box-shadow:0 4px 14px rgba(31,100,158,.10)!important}
+body:not(.bjverify-site) .app-brand-mark svg,
+body:not(.bjverify-site) .brand-mark svg{filter:none!important}
+body:not(.bjverify-site) .app-brand-word,
+body:not(.bjverify-site) .brand-word{color:#173b5c!important;text-shadow:none!important}
+body:not(.bjverify-site) .topbar .brand,
+body:not(.bjverify-site) .app-header .app-brand{color:#173b5c!important}
+body:not(.bjverify-site) .app-header .app-nav a,
+body:not(.bjverify-site) .topbar .app-nav a{color:#355875!important}
+body:not(.bjverify-site) .app-header .app-nav a:hover,
+body:not(.bjverify-site) .topbar .app-nav a:hover{background:#edf6ff!important;color:#176db5!important}
