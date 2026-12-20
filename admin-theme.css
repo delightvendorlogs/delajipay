@@ -69,3 +69,18 @@ body[data-admin-only] .sms-combo-options{background:#fff!important;border-color:
 body[data-admin-only] .sms-combo-option{background:#fff!important;color:#173b5c!important}
 body[data-admin-only] .sms-combo-option:hover,body[data-admin-only] .sms-combo-option:focus{background:#edf6ff!important;color:#176db5!important}
 body[data-admin-only] .sms-combo-empty{color:#71869c!important}
+
+
+/* BJVERIFY admin theme aligned with the dark navy/blue customer site. */
+body[data-admin-only]{color-scheme:dark!important;background:radial-gradient(ellipse at 10% 0%,#1a47712b,transparent 38%),#091326!important;color:#eaf3ff!important}
+body[data-admin-only] .topbar,body[data-admin-only] .app-header{background:#0a172b!important;border-color:#263b58!important;color:#eaf3ff!important;box-shadow:0 6px 22px #0005!important}
+body[data-admin-only] .admin-panel,body[data-admin-only] .admin-stat,body[data-admin-only] .admin-card,body[data-admin-only] .admin-tool,body[data-admin-only] .panel,body[data-admin-only] .card{background:linear-gradient(145deg,#122541,#0d1a30)!important;border:1px solid #2b4261!important;color:#eaf3ff!important;box-shadow:0 10px 28px #0003!important}
+body[data-admin-only] h1,body[data-admin-only] h2,body[data-admin-only] h3,body[data-admin-only] strong{color:#eaf3ff!important}
+body[data-admin-only] p,body[data-admin-only] small,body[data-admin-only] .muted{color:#9aabc4!important}
+body[data-admin-only] input,body[data-admin-only] select,body[data-admin-only] textarea{background:#0a1830!important;border:1px solid #38516f!important;color:#eef6ff!important}
+body[data-admin-only] button.primary,body[data-admin-only] .admin-button.primary,body[data-admin-only] .btn-primary{background:linear-gradient(110deg,#5b9cf5,#31c9e4)!important;border-color:#31c9e4!important;color:#061327!important}
+body[data-admin-only] button:not(.primary),body[data-admin-only] .admin-button:not(.primary){background:#1b3b5c!important;border-color:#42617f!important;color:#dceeff!important}
+body[data-admin-only] table th{background:#173452!important;color:#aeeeff!important;border-color:#2b4261!important}
+body[data-admin-only] table td{background:transparent!important;color:#eaf3ff!important;border-color:#2b4261!important}
+body[data-admin-only] .pill,body[data-admin-only] .admin-state{background:#183452!important;color:#aeeeff!important;border-color:#38516f!important}
+body[data-admin-only] .admin-footer,body[data-admin-only] .app-footer{background:#091326!important;border-color:#263b58!important;color:#8298b3!important}
