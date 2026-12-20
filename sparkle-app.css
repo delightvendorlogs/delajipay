@@ -105,7 +105,7 @@ body:not(.bjverify-site) a{color:#76dff4}
 .bjverify-app .recent-activity-row .amount-out{color:#ffbdc6}
 @media(max-width:560px){.activity-panel{padding:16px}.activity-heading{align-items:center}.activity-heading .app-panel-intro{max-width:230px}.activity-order-card{padding:13px}.activity-order-top{align-items:flex-start}.activity-status{max-width:118px;white-space:normal;text-align:center}.activity-order-date{margin-left:0;width:100%;order:3}.activity-order-bottom{gap:7px 12px}}
 
-/* BJVERIFY identity polish */
+/* BojexSim identity polish */
 .app-brand-mark{border:1px solid #8de9fb;background:radial-gradient(circle at 28% 20%,#285b82,#10213d 72%);box-shadow:0 0 0 3px #38bde812,0 8px 25px #168acb45;transition:transform .28s ease,box-shadow .28s ease}.app-brand:hover .app-brand-mark{transform:rotate(7deg) scale(1.06);box-shadow:0 0 0 4px #38bde81c,0 10px 30px #168acb70}.app-brand-word{font-weight:850;letter-spacing:-.9px;text-shadow:0 0 18px #5acff51a}
 
 /* Compact dropdown selectors for the number catalogue */
@@ -132,13 +132,13 @@ body:not(.bjverify-site) a{color:#76dff4}
 #all-country-picker .catalogue-select-wrap,.service-select-wrap{grid-template-columns:minmax(0,1fr)}
 #all-country-picker .catalogue-select-wrap .app-field,.service-select-wrap .app-field{width:100%}
 
-/* BJVERIFY country and service dropdown refinements */
+/* BojexSim country and service dropdown refinements */
 .search-picker-list{max-height:336px}
 .search-picker-option{display:flex;align-items:center;gap:10px;min-height:42px}
 .search-picker-option::first-letter{font-size:18px}
 .catalogue-selected-service strong{font-size:15px}
 
-/* Real service-brand artwork in the BJVERIFY service selectors */
+/* Real service-brand artwork in the BojexSim service selectors */
 .search-picker-option{display:flex;align-items:center;gap:11px;text-align:left}
 .search-picker-option>span{min-width:0;flex:1}
 .service-brand-icon{width:23px;height:23px;flex:0 0 23px;object-fit:contain;display:inline-block;vertical-align:middle}
@@ -156,7 +156,7 @@ body:not(.bjverify-site) a{color:#76dff4}
 .engine-tabs[hidden]{display:none!important}
 
 
-/* BJVERIFY catalogue: clean horizontal text tabs with persistent underline */
+/* BojexSim catalogue: clean horizontal text tabs with persistent underline */
 .catalogue-tabs{display:flex!important;grid-template-columns:none!important;align-items:center;gap:30px;overflow-x:auto;white-space:nowrap;margin:16px 0 18px;padding:0 0 2px;border-bottom:1px solid #263b58;scrollbar-width:none}
 .catalogue-tabs::-webkit-scrollbar{display:none}
 .catalogue-tab{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;padding:0 2px 8px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:#aebfd5!important;font:500 16px 'DM Sans',sans-serif;box-shadow:none!important;cursor:pointer}
@@ -181,7 +181,7 @@ body:not(.bjverify-site) a{color:#76dff4}
 .sms-pool-current{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--app-accent,#b9f5ff);border-radius:14px;background:color-mix(in srgb,var(--app-accent,#b9f5ff) 9%,var(--app-card,rgba(255,255,255,.04)))}.sms-pool-current[hidden]{display:none!important}.sms-pool-current-info{display:grid;gap:5px;min-width:0}.sms-pool-current-info strong{font-size:.94rem}.sms-pool-current-info small{color:var(--app-muted,#9aa8bc);font-size:.8rem;line-height:1.4}.sms-pool-change{flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:.82rem}.sms-pool-grid[hidden]{display:none!important}
 
 
-/* Unified BJVERIFY account shell and customer menu */
+/* Unified BojexSim account shell and customer menu */
 body.bjverify-app .app-header{position:sticky;z-index:80}
 body.bjverify-app .app-brand-mark,.brand .brand-mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center}
 body.bjverify-app .app-brand-mark svg,.brand .brand-mark svg{width:24px;height:24px;display:block}
@@ -297,7 +297,7 @@ body.bjverify-app .app-header .nav-signout{border:1px solid #344d6d;border-radiu
 .server2-warning-footer{margin-top:18px;padding-top:17px;border-top:1px solid #9d833d;color:#fff;font-size:clamp(14px,1.8vw,17px);line-height:1.7}
 .server2-warning-footer b{color:#ffd45b}
 
-/* Compact How it works modal — BJVERIFY navy, blue and cyan palette */
+/* Compact How it works modal — BojexSim navy, blue and cyan palette */
 .how-it-works-overlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:8px;background:#020916d9;backdrop-filter:blur(4px);overflow-y:auto}
 .how-it-works-overlay[hidden]{display:none!important}
 .how-it-works-card{width:min(100%,360px);max-height:74dvh;overflow:auto;border:1px solid #2b4261;border-radius:14px;background:linear-gradient(145deg,#122541,#091326);color:#eaf3ff;box-shadow:0 14px 40px #000b}
