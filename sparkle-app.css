@@ -691,3 +691,26 @@ body:not(.bjverify-site):not([data-admin-only]),body[data-admin-only]{
  --bg:#f2f8ff!important;--brand:#2788df!important;--brand2:#176db5!important;
  --shadow:0 7px 22px rgba(31,100,158,.055)!important;
 }
+
+
+/* BojexSim final visibility pass: no dark legacy drawers or low-contrast number values. */
+body.bjverify-app .customer-menu summary,body:not(.bjverify-app) .customer-menu summary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
+body.bjverify-app .customer-menu-panel,body:not(.bjverify-app) .customer-menu-panel{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 18px 48px rgba(24,65,99,.18)!important}
+body.bjverify-app .customer-menu-title,body:not(.bjverify-app) .customer-menu-title{color:#71869c!important}
+body.bjverify-app .customer-menu-panel a,body.bjverify-app .customer-menu-panel button,body:not(.bjverify-app) .customer-menu-panel a,body:not(.bjverify-app) .customer-menu-panel button{color:#173b5c!important}
+body.bjverify-app .customer-menu-panel a:hover,body.bjverify-app .customer-menu-panel button:hover,body:not(.bjverify-app) .customer-menu-panel a:hover,body:not(.bjverify-app) .customer-menu-panel button:hover{background:#edf6ff!important;color:#176db5!important}
+body.bjverify-app .customer-menu-divider,body:not(.bjverify-app) .customer-menu-divider{background:#d8e8f6!important}
+body.bjverify-app .customer-menu-backdrop,body:not(.bjverify-app) .customer-menu-backdrop{background:rgba(23,59,92,.28)!important}
+body.bjverify-app .app-header{background:#fff!important;border-bottom:1px solid #d8e8f6!important}
+body.bjverify-app .app-brand{color:#173b5c!important}
+body.bjverify-app .app-brand-mark{background:#e7f3ff!important;border:1px solid #b9d9f5!important;color:#2479bc!important;box-shadow:0 4px 14px rgba(31,100,158,.10)!important}
+body.bjverify-app .app-brand em{color:#2788df!important}
+body.bjverify-app .app-nav a{color:#315a7b!important}
+body.bjverify-app .app-nav a:hover,body.bjverify-app .app-nav a[aria-current=page]{background:#e8f4ff!important;color:#176db5!important}
+body.bjverify-app .app-mobile-menu{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
+body.bjverify-app .number-card,body.bjverify-app .message-card,body.bjverify-app .float-tag{background:#fff!important;color:#173b5c!important;border-color:#d8e8f6!important}
+body.bjverify-app .number-card strong,body.bjverify-app .message-card p,body.bjverify-app .message-app b,body.bjverify-app .float-tag b{color:#173b5c!important}
+body.bjverify-app .number-card-bottom,body.bjverify-app .message-label,body.bjverify-app .message-app small,body.bjverify-app .float-tag small{color:#71869c!important}
+body.bjverify-app .purchased-number,body.bjverify-app .number-value,body.bjverify-app .sms-number-value{color:#fff!important}
+body.bjverify-app .referral-stat strong,body.bjverify-app .referral-item strong{color:#173b5c!important}
+body.bjverify-app .referral-stat small,body.bjverify-app .referral-item small{color:#71869c!important}
