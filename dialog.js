@@ -1,4 +1,4 @@
-// BJVERIFY in-app dialogs. No browser-owned confirm/alert prompts.
+// BojexSim in-app dialogs. No browser-owned confirm/alert prompts.
 const css = `
 .dlg-back{position:fixed;inset:0;z-index:3000;background:rgba(3,10,23,.76);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;animation:dlgf .16s ease}
 .dlg-box{width:min(430px,100%);background:linear-gradient(155deg,#12243b,#091629);color:#edf7ff;border:1px solid #294761;border-radius:20px;padding:23px;box-shadow:0 28px 90px #0009;font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -10,7 +10,7 @@ const css = `
 .dlg-cancel{background:#1b3048;color:#d8e8f8;border-color:#34516e!important}.dlg-ok{background:linear-gradient(100deg,#1f9ac4,#31c6d9);color:#041522}
 @keyframes dlgf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}`;
 function ensureStyle(){if(document.getElementById("dlg-style"))return;const s=document.createElement("style");s.id="dlg-style";s.textContent=css;document.head.append(s);}
-function open({title="BJVERIFY",message="",note="",confirmText="Continue",cancelText="Cancel",singleAction=false}={}){
+function open({title="BojexSim",message="",note="",confirmText="Continue",cancelText="Cancel",singleAction=false}={}){
  ensureStyle();return new Promise(resolve=>{
   const back=document.createElement("div");back.className="dlg-back";
   const box=document.createElement("div");box.className="dlg-box";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
