@@ -21,7 +21,7 @@ function showNumberPopup(order,mode="purchase"){
  }
  const overlay=document.createElement("div");overlay.id="bjverify-number-popup";overlay.setAttribute("role","presentation");
  const card=document.createElement("section");card.className="number-popup-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-labelledby","bjverify-number-popup-title");
- const top=document.createElement("div");top.className="number-popup-top";const eyebrow=document.createElement("span");eyebrow.className="number-popup-eyebrow";eyebrow.textContent="BJVERIFY · VIRTUAL NUMBER";
+ const top=document.createElement("div");top.className="number-popup-top";const eyebrow=document.createElement("span");eyebrow.className="number-popup-eyebrow";eyebrow.textContent="BojexSim · VIRTUAL NUMBER";
  const status=document.createElement("span");status.className="activity-status";status.textContent=mode==="cancel"?"CANCELLED · REFUNDED":["received","completed"].includes(String(order.status||"").toLowerCase())?"VERIFICATION SUCCESSFUL":String(order.status||"waiting").toUpperCase();top.append(eyebrow,status);
  const title=document.createElement("h2");title.id="bjverify-number-popup-title";title.textContent=mode==="cancel"?"Number cancelled successfully":mode==="code"?(order.otp_code?"Verification successful":"New SMS received"):"Number purchased successfully";
  const meta=document.createElement("p");meta.className="number-popup-meta";const identity=document.createElement("strong");appendServiceIcon(identity,{name:order.service_name,icon:order.service_icon});identity.append(document.createTextNode(order.service_name||"Virtual number"));meta.append(identity,document.createElement("br"),document.createTextNode(countryFlag(order.country_iso)+" "+(order.country_name||"Destination")));
@@ -360,7 +360,7 @@ async function loadSmsOrders(){
     if(document.visibilityState!=="visible"||inboxPolling)return;
     inboxPolling=true;
     try{for(const pending of pendingOrders)await invokeOrder({action:"status",order_id:pending.id});}
-    catch(error){console.warn("BJVERIFY background status check:",error);}
+    catch(error){console.warn("BojexSim background status check:",error);}
     finally{inboxPolling=false;void loadSmsOrders();}
    },12000);
   }
@@ -425,7 +425,7 @@ async function loadSmsOrders(){
    }
    box.append(card);
   }
- }catch(error){note(box,"Your SMS orders could not be loaded. Please refresh and try again.");console.warn("BJVERIFY orders:",error);}
+ }catch(error){note(box,"Your SMS orders could not be loaded. Please refresh and try again.");console.warn("BojexSim orders:",error);}
 }
 const initialParams=new URLSearchParams(location.search);
 if(document.querySelector("#all-country-picker")&&!countrySelect){setCatalog("usa");}
@@ -523,7 +523,7 @@ async function loadAdminSmsOrders(){
  note(box,"Loading SMS orders…");
  try{
   const data=await invokeOrder({action:"admin-orders"}),orders=data.orders||[];box.replaceChildren();
-  if(!orders.length){note(box,"No BJVERIFY SMS orders have been placed yet.");return;}
+  if(!orders.length){note(box,"No BojexSim SMS orders have been placed yet.");return;}
   box.className="app-list";
   for(const order of orders){
    const row=document.createElement("article");row.className="app-panel";row.style.marginTop="0";
@@ -570,7 +570,7 @@ async function loadDashboardSmsOrders(){
    const price=document.createElement("strong");price.className="activity-order-price";price.textContent=money(order.customer_price_kobo);
    bottom.append(number,date,price);card.append(top,bottom);box.append(card);
   }
- }catch(error){note(box,"Your number activity could not be loaded. Please refresh to try again.");console.warn("BJVERIFY dashboard number activity:",error);}
+ }catch(error){note(box,"Your number activity could not be loaded. Please refresh to try again.");console.warn("BojexSim dashboard number activity:",error);}
 }
 
 if(document.querySelector("#dashboard-sms-orders"))void loadDashboardSmsOrders();
@@ -591,6 +591,6 @@ async function watchLiveSmsOrderUpdates(){
      shownPurchasePopupOrders.add(order.id);showNumberPopup(order,"purchase");
     }
    }).subscribe();
- }catch(error){console.warn("BJVERIFY live SMS updates are unavailable:",error);}
+ }catch(error){console.warn("BojexSim live SMS updates are unavailable:",error);}
 }
 void watchLiveSmsOrderUpdates();
