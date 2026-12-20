@@ -2,73 +2,88 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b3d">
-<title>Admin overview · BojexSim</title><link rel="stylesheet" href="styles.css?v=bojexsim-customer-fix-v7"><link rel="stylesheet" href="admin-theme.css?v=bojexsim-bluewhite-v6"><link rel="stylesheet" href="sparkle-app.css?v=bojexsim-customer-fix-v8">
+<meta name="theme-color" content="#f2f8ff">
+<title>Admin Dashboard · BojexSim</title>
+<link rel="stylesheet" href="styles.css?v=bojexsim-global-v9">
+<link rel="stylesheet" href="admin-theme.css?v=bojexsim-global-v9">
+<link rel="stylesheet" href="sparkle-app.css?v=bojexsim-global-v9">
 <style>
-.admin-shell{max-width:1160px;margin:34px auto;padding:0 22px 60px}
-.admin-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
-.admin-heading h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.3px;margin:7px 0}
-.admin-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.admin-button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:750;font-size:12px;cursor:pointer;color:var(--ink)}
-.admin-button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
-.admin-identity{font-size:11px;color:var(--muted);margin-top:6px}
-.admin-alert{margin:20px 0;padding:13px 15px;border-radius:10px;background:#fff4e8;border:1px solid #f1d7b7;color:#80511f;font-size:13px}
+.admin-shell{width:min(100%,1220px);margin:0 auto;padding:28px 24px 58px}
+.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.admin-heading h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.1px;margin:5px 0 3px}
+.admin-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#2788df}
+.admin-identity{font-size:12px;color:#71869c;margin-top:5px}
+.admin-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-button{border:1px solid #cfe3f6;background:#edf6ff;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px;cursor:pointer;color:#216da9}
+.admin-button.primary{background:#2788df;color:#fff;border-color:#2788df}
+.admin-button:disabled{opacity:.6;cursor:wait}
+.admin-welcome{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 25px;margin:0 0 19px;border:1px solid #cde4f8;border-radius:18px;background:linear-gradient(110deg,#e5f3ff,#f8fbff 72%);box-shadow:0 8px 26px rgba(31,100,158,.06)}
+.admin-welcome:after{content:"";position:absolute;width:190px;height:190px;right:-65px;top:-100px;border-radius:50%;background:#cbe6fb88}
+.admin-welcome-copy{position:relative;z-index:1}
+.admin-welcome h2{font-size:20px;margin:0 0 5px;color:#173b5c}
+.admin-welcome p{margin:0;color:#66829a;font-size:12px;line-height:1.6}
+.admin-welcome-mark{position:relative;z-index:1;display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border:1px solid #b9d9f5;border-radius:17px;background:#fff;color:#2479bc}
+.admin-welcome-mark svg{width:34px;height:34px}
+.admin-alert{margin:15px 0;padding:13px 15px;border-radius:11px;background:#fff7e3;border:1px solid #f0dca5;color:#80621d;font-size:13px}
 .admin-alert[hidden]{display:none}
-.admin-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
-.admin-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;min-height:112px}
-.admin-stat small{font-size:11px;color:var(--muted);font-weight:650}
-.admin-stat strong{display:block;font-size:25px;letter-spacing:-.7px;margin-top:10px;overflow-wrap:anywhere}
-.admin-columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
-.admin-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;min-width:0}
-.admin-panel h2{font-size:16px;margin:0 0 15px}
-.admin-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.admin-panel-head a{font-size:11px;color:var(--brand);font-weight:800}
-.admin-service-row,.activity-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.admin-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 12px}
+.admin-section-heading h2{font-size:16px;margin:0;color:#173b5c}
+.admin-section-heading p{font-size:11px;color:#71869c;margin:3px 0 0}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.admin-stat{position:relative;min-width:0;background:#fff;border:1px solid #d8e8f6;border-radius:15px;padding:17px 18px;box-shadow:0 7px 22px rgba(31,100,158,.055)}
+.admin-stat:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 4px 4px 0;background:#62aee5}
+.admin-stat small{display:block;font-size:11px;color:#71869c;font-weight:700}
+.admin-stat strong{display:block;font-size:clamp(20px,2.5vw,26px);letter-spacing:-.6px;margin-top:9px;overflow-wrap:anywhere;color:#173b5c}
+.admin-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:15px;margin-top:17px}
+.admin-panel{background:#fff;border:1px solid #d8e8f6;border-radius:16px;padding:19px;min-width:0;box-shadow:0 7px 22px rgba(31,100,158,.055)}
+.admin-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.admin-panel-head h2{font-size:15px;margin:0;color:#173b5c}
+.admin-panel-head a{font-size:11px;color:#2479bc;font-weight:800;white-space:nowrap}
+.admin-panel-note{font-size:11px;color:#71869c;margin:5px 0 12px}
+.admin-service-row,.activity-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e6eff7}
 .admin-service-row:first-child,.activity-row:first-child{border-top:0}
-.admin-service-row strong,.activity-row strong{font-size:12px}
-.pill{font-size:10px;font-weight:800;border-radius:99px;padding:5px 9px;white-space:nowrap}
-.pill.active{background:#e3f6ee;color:#08795e}.pill.inactive{background:#f1f3f4;color:#687984}
-.activity-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.activity-row b{font-size:12px;white-space:nowrap}
-.admin-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.admin-links a{border:1px solid var(--line);background:#fff;padding:13px;border-radius:11px;font-size:12px;font-weight:750}
-.admin-links a span{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}
-@media(max-width:760px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-columns{grid-template-columns:1fr}.admin-links{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:420px){.admin-stat{padding:14px}.admin-stat strong{font-size:21px}.admin-shell{padding-inline:16px}}
+.admin-service-row strong,.activity-row strong{display:block;font-size:12px;color:#244761}
+.admin-service-row small,.activity-row small{display:block;color:#71869c;font-size:10px;margin-top:4px;line-height:1.45}
+.pill{font-size:10px;font-weight:850;border-radius:99px;padding:5px 9px;white-space:nowrap}
+.pill.active{background:#e5f7ef;color:#18794e}.pill.inactive{background:#fff0f1;color:#b23e50}
+.activity-row b{font-size:12px;white-space:nowrap;color:#176db5}
+.admin-empty{padding:17px 0;color:#71869c;font-size:12px}
+.admin-footer{padding:22px 16px;text-align:center;background:#fff;border-top:1px solid #d8e8f6;color:#71869c;font-size:11px}
+.admin-footer a{color:#2479bc;font-weight:700}
+@media(max-width:760px){.admin-shell{padding:20px 14px 42px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-dashboard-grid{grid-template-columns:1fr}.admin-stat{padding:14px}.admin-welcome{padding:18px}.admin-welcome-mark{width:48px;height:48px;flex-basis:48px}}
+@media(max-width:390px){.admin-stat-grid{grid-template-columns:1fr 1fr}.admin-stat small{font-size:10px}.admin-stat strong{font-size:19px}.admin-heading h1{font-size:26px}}
 </style>
 </head>
 <body data-admin-only="true">
 <header class="topbar">
-<a class="brand" href="admin.html"><span class="admin-brand-shield" aria-hidden="true">✓</span>BojexSim <span>ADMIN</span></a>
-<nav><a href="index.html">Customer site ↗</a><button class="admin-button" type="button" data-signout>Sign out</button></nav>
+<a class="brand" href="admin.html" aria-label="BojexSim administrator dashboard"><span class="admin-brand-shield" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m13.5 20.3 4.3 4.2 8.7-9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>BojexSim <span>ADMIN</span></a>
+<button class="admin-button" type="button" data-signout>Sign out</button>
 </header>
 <main class="admin-shell">
-<div class="admin-heading">
-<div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin overview</h1><div class="admin-identity">Signed in as <strong id="admin-user">Administrator</strong> · <span id="admin-updated">Loading live data…</span></div></div>
-<div class="admin-actions"><button class="admin-button primary" id="admin-refresh" type="button">Refresh data</button></div>
-</div>
+<section class="admin-heading">
+<div><div class="admin-eyebrow">PLATFORM CONTROL CENTRE</div><h1>Admin Dashboard</h1><div class="admin-identity">Signed in as <strong id="admin-user">Administrator</strong> · <span id="admin-updated">Loading live data…</span></div></div>
+<div class="admin-actions"><button class="admin-button primary" id="admin-refresh" type="button">↻ Refresh dashboard</button></div>
+</section>
+<section class="admin-welcome">
+<div class="admin-welcome-copy"><h2>Welcome to BojexSim administration</h2><p>Monitor customer accounts, wallet activity and virtual-number operations from one place.<br>Use the menu to open customer management and the other administration tools.</p></div>
+<div class="admin-welcome-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m13.5 20.3 4.3 4.2 8.7-9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div>
+<div class="admin-section-heading"><div><h2>Platform overview</h2><p>Live totals from your existing BojexSim records.</p></div></div>
 <section class="admin-stat-grid" aria-label="Platform statistics">
-<article class="admin-stat"><small>Total users</small><strong id="stat-customers">—</strong></article>
+<article class="admin-stat"><small>Total customers</small><strong id="stat-customers">—</strong></article>
 <article class="admin-stat"><small>Successful wallet funding</small><strong id="stat-funding">—</strong></article>
 <article class="admin-stat"><small>Successful funding count</small><strong id="stat-payments">—</strong></article>
 <article class="admin-stat"><small>Pending payments and orders</small><strong id="stat-pending">—</strong></article>
-<article class="admin-stat"><small>Posted wallet credits in recent activity</small><strong id="stat-ledger">—</strong></article>
-
+<article class="admin-stat"><small>Posted wallet credits · recent 12</small><strong id="stat-ledger">—</strong></article>
 </section>
-<div class="admin-columns">
-<section class="admin-panel">
-<div class="admin-panel-head"><h2>Recent wallet activity</h2><a href="admin-wallets.html">Open wallets ↗</a></div>
-<div id="admin-activity"><div class="empty">Loading activity…</div></div>
+<section class="admin-dashboard-grid">
+<article class="admin-panel"><div class="admin-panel-head"><h2>Recent wallet activity</h2><a href="admin-wallets.html">Open wallet management →</a></div><p class="admin-panel-note">Latest wallet ledger entries recorded on the platform.</p><div id="admin-activity"><div class="admin-empty">Loading wallet activity…</div></div></article>
+<article class="admin-panel"><div class="admin-panel-head"><h2>SMS provider routing</h2><a href="admin-providers.html">View providers →</a></div><p class="admin-panel-note">Current routing availability from the saved SMS board configuration.</p><div id="admin-services"><div class="admin-empty">Loading provider routes…</div></div></article>
 </section>
-<section class="admin-panel">
-<div class="admin-panel-head"><h2>SMS provider routing</h2><a href="admin-providers.html">Manage providers ↗</a></div>
-<div id="admin-services"><div class="empty">Loading services…</div></div>
-</section>
-</div>
-
 </main>
-<footer class="footer">BojexSim administration · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
-<script type="module" src="auth.js?v=bojexsim-customer-fix-v7"></script>
-<script type="module" src="admin.js?v=admin-overview-v4-20261127"></script>
-<script type="module" src="admin-nav.js?v=bojexsim-admin-menu-v6"></script></body></html>
+<footer class="admin-footer">BojexSim administration · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
+<script type="module" src="auth.js?v=bojexsim-global-v9"></script>
+<script type="module" src="admin.js?v=bojexsim-dashboard-v9"></script>
+<script type="module" src="admin-nav.js?v=bojexsim-global-v9"></script>
+</body></html>
