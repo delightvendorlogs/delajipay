@@ -456,3 +456,72 @@ body.bjverify-app .message-code{background:#edf7ff!important;border-color:#b8d9f
 body.bjverify-app .dashboard-bottom-nav{background:#fff!important;border-color:#e0ebf5!important}
 body.bjverify-app .dashboard-bottom-nav a{color:#8193a5!important}
 body.bjverify-app .dashboard-bottom-nav a[aria-current=page]{color:#247fc4!important}
+
+
+/* BojexSim definitive blue-white skin for every legacy customer template */
+body:not([data-admin-only]):not(.bjverify-site){background:#f2f8ff!important;color:#173b5c!important}
+body:not([data-admin-only]) .topbar{background:#fff!important;border-bottom:1px solid #dceaf6!important}
+body:not([data-admin-only]) .wallet{
+ background:linear-gradient(125deg,#dcefff 0%,#c5e3ff 58%,#e9f5ff 100%)!important;
+ color:#173b5c!important;border:1px solid #b9d9f5!important;border-left:5px solid #2788df!important;
+ box-shadow:0 12px 28px rgba(39,136,223,.13)!important
+}
+body:not([data-admin-only]) .wallet h2,body:not([data-admin-only]) .wallet strong{color:#174c78!important}
+body:not([data-admin-only]) .wallet small,body:not([data-admin-only]) .wallet-head span{color:#557a99!important}
+body:not([data-admin-only]) .wallet-head a{color:#176db5!important}
+body:not([data-admin-only]) .wallet-actions a{background:#2788df!important;color:#fff!important}
+body:not([data-admin-only]) .wallet-actions a+a{background:#fff!important;border:1px solid #b9d9f5!important;color:#176db5!important}
+body:not([data-admin-only]) .transaction-row,
+body:not([data-admin-only]) .ledger-entry-link,
+body:not([data-admin-only]) .order-row,
+body:not([data-admin-only]) .tile,
+body:not([data-admin-only]) .notification-row{
+ background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important;
+ box-shadow:0 6px 18px rgba(31,100,158,.06)!important
+}
+body:not([data-admin-only]) .transaction-main strong,
+body:not([data-admin-only]) .ledger-entry-link>b,
+body:not([data-admin-only]) .order-row strong,
+body:not([data-admin-only]) .order-row b{color:#173b5c!important}
+body:not([data-admin-only]) .transaction-main span,
+body:not([data-admin-only]) .transaction-main small,
+body:not([data-admin-only]) .ledger-entry-link small,
+body:not([data-admin-only]) .order-row small{color:#71869c!important}
+body:not([data-admin-only]) .transaction-row:before,
+body:not([data-admin-only]) .ledger-entry-link:before{background:#e5f2ff!important;color:#237fc4!important}
+body:not([data-admin-only]) .transaction-debit:before,
+body:not([data-admin-only]) .ledger-debit .ledger-entry-link:before{background:#fff0f1!important;color:#b23e50!important}
+body:not([data-admin-only]) .transaction-row:hover,
+body:not([data-admin-only]) .ledger-entry-link:hover,
+body:not([data-admin-only]) .order-row:hover{background:#f7fbff!important;border-color:#b9d9f5!important}
+body:not([data-admin-only]) .status-pill,
+body:not([data-admin-only]) .activity-status{background:#eaf4fd!important;color:#286b9e!important;border-color:#d3e6f6!important}
+body:not([data-admin-only]) .status-pill.success,
+body:not([data-admin-only]) .status-pill.completed,
+body:not([data-admin-only]) .status-pill.received,
+body:not([data-admin-only]) .activity-status.status-received,
+body:not([data-admin-only]) .activity-status.status-completed{background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important}
+body:not([data-admin-only]) .amount-in,body:not([data-admin-only]) .transaction-credit{color:#16834b!important}
+body:not([data-admin-only]) .amount-out,body:not([data-admin-only]) .transaction-debit{color:#2879bd!important}
+body:not([data-admin-only]) .app-wallet{
+ background:linear-gradient(125deg,#dcefff 0%,#c5e3ff 58%,#e9f5ff 100%)!important;
+ color:#173b5c!important;border:1px solid #b9d9f5!important;box-shadow:0 12px 28px rgba(39,136,223,.13)!important
+}
+body:not([data-admin-only]) .app-wallet>strong{color:#174c78!important}
+body:not([data-admin-only]) .app-wallet-label{color:#557a99!important}
+body:not([data-admin-only]) .dashboard-wallet-icon{background:#2788df!important;color:#fff!important}
+body:not([data-admin-only]) .dashboard-wallet-actions{border-color:#b9d9f5!important}
+body:not([data-admin-only]) .dashboard-wallet-actions a{background:#2788df!important;color:#fff!important}
+body:not([data-admin-only]) .dashboard-wallet-actions a.dashboard-wallet-secondary{background:#fff!important;color:#176db5!important;border-color:#a9d0f0!important}
+body:not([data-admin-only]) .activity-order-card,
+body:not([data-admin-only]) .dashboard-activity-list .activity-row,
+body:not([data-admin-only]) .dashboard-activity-list .transaction-row,
+body:not([data-admin-only]) .dashboard-activity-list .ledger-entry-link{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important}
+body:not([data-admin-only]) .activity-order-identity strong,
+body:not([data-admin-only]) .activity-order-number,
+body:not([data-admin-only]) .dashboard-activity-list strong{color:#173b5c!important}
+body:not([data-admin-only]) .activity-order-price{color:#176db5!important}
+body:not([data-admin-only]) .activity-order-date,
+body:not([data-admin-only]) .activity-order-identity span{color:#71869c!important}
+body:not([data-admin-only]) .activity-status.status-received,
+body:not([data-admin-only]) .activity-status.status-completed{background:#e4f7ed!important;color:#167447!important}
