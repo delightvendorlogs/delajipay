@@ -528,87 +528,87 @@ body:not([data-admin-only]) .activity-status.status-completed{background:#e4f7ed
 
 
 /* BojexSim complete light-blue and white cleanup across retained customer pages. */
-body:not([data-admin-only]){color-scheme:light!important;background:#f2f8ff!important;color:#173b5c!important}
-body:not([data-admin-only]) .container,
-body:not([data-admin-only]) .support-wrap,
-body:not([data-admin-only]) .form-wrap,
-body:not([data-admin-only]) .formwrap{color:#173b5c!important}
-body:not([data-admin-only]) .panel,
-body:not([data-admin-only]) .form-card,
-body:not([data-admin-only]) .support-card,
-body:not([data-admin-only]) .referral-stat,
-body:not([data-admin-only]) .referral-item,
-body:not([data-admin-only]) .notification-row,
-body:not([data-admin-only]) .transaction-row,
-body:not([data-admin-only]) .ledger-entry-link,
-body:not([data-admin-only]) .order-row,
-body:not([data-admin-only]) .tile,
-body:not([data-admin-only]) .profile-card,
-body:not([data-admin-only]) .profile-section,
-body:not([data-admin-only]) .chat-card{
+body:not(.bjverify-site):not([data-admin-only]){color-scheme:light!important;background:#f2f8ff!important;color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .container,
+body:not(.bjverify-site):not([data-admin-only]) .support-wrap,
+body:not(.bjverify-site):not([data-admin-only]) .form-wrap,
+body:not(.bjverify-site):not([data-admin-only]) .formwrap{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .panel,
+body:not(.bjverify-site):not([data-admin-only]) .form-card,
+body:not(.bjverify-site):not([data-admin-only]) .support-card,
+body:not(.bjverify-site):not([data-admin-only]) .referral-stat,
+body:not(.bjverify-site):not([data-admin-only]) .referral-item,
+body:not(.bjverify-site):not([data-admin-only]) .notification-row,
+body:not(.bjverify-site):not([data-admin-only]) .transaction-row,
+body:not(.bjverify-site):not([data-admin-only]) .ledger-entry-link,
+body:not(.bjverify-site):not([data-admin-only]) .order-row,
+body:not(.bjverify-site):not([data-admin-only]) .tile,
+body:not(.bjverify-site):not([data-admin-only]) .profile-card,
+body:not(.bjverify-site):not([data-admin-only]) .profile-section,
+body:not(.bjverify-site):not([data-admin-only]) .chat-card{
  background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important;
  box-shadow:0 7px 22px rgba(31,100,158,.055)!important
 }
-body:not([data-admin-only]) h1,
-body:not([data-admin-only]) h2,
-body:not([data-admin-only]) h3,
-body:not([data-admin-only]) .panel h2,
-body:not([data-admin-only]) .support-card h2,
-body:not([data-admin-only]) .profile-heading{color:#173b5c!important}
-body:not([data-admin-only]) p,
-body:not([data-admin-only]) .muted,
-body:not([data-admin-only]) small,
-body:not([data-admin-only]) .app-subtitle{color:#71869c}
-body:not([data-admin-only]) input,
-body:not([data-admin-only]) select,
-body:not([data-admin-only]) textarea,
-body:not([data-admin-only]) .search-picker input{
+body:not(.bjverify-site):not([data-admin-only]) h1,
+body:not(.bjverify-site):not([data-admin-only]) h2,
+body:not(.bjverify-site):not([data-admin-only]) h3,
+body:not(.bjverify-site):not([data-admin-only]) .panel h2,
+body:not(.bjverify-site):not([data-admin-only]) .support-card h2,
+body:not(.bjverify-site):not([data-admin-only]) .profile-heading{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) p,
+body:not(.bjverify-site):not([data-admin-only]) .muted,
+body:not(.bjverify-site):not([data-admin-only]) small,
+body:not(.bjverify-site):not([data-admin-only]) .app-subtitle{color:#71869c}
+body:not(.bjverify-site):not([data-admin-only]) input,
+body:not(.bjverify-site):not([data-admin-only]) select,
+body:not(.bjverify-site):not([data-admin-only]) textarea,
+body:not(.bjverify-site):not([data-admin-only]) .search-picker input{
  color:#173b5c!important;background:#fff!important;border-color:#cbdff0!important
 }
-body:not([data-admin-only]) input::placeholder,
-body:not([data-admin-only]) textarea::placeholder{color:#91a4b7!important}
-body:not([data-admin-only]) .btn,
-body:not([data-admin-only]) .button-primary,
-body:not([data-admin-only]) .app-button:not(.secondary),
-body:not([data-admin-only]) .chat-send{
+body:not(.bjverify-site):not([data-admin-only]) input::placeholder,
+body:not(.bjverify-site):not([data-admin-only]) textarea::placeholder{color:#91a4b7!important}
+body:not(.bjverify-site):not([data-admin-only]) .btn,
+body:not(.bjverify-site):not([data-admin-only]) .button-primary,
+body:not(.bjverify-site):not([data-admin-only]) .app-button:not(.secondary),
+body:not(.bjverify-site):not([data-admin-only]) .chat-send{
  background:#2788df!important;border-color:#2788df!important;color:#fff!important
 }
-body:not([data-admin-only]) .btn.secondary,
-body:not([data-admin-only]) .app-button.secondary{
+body:not(.bjverify-site):not([data-admin-only]) .btn.secondary,
+body:not(.bjverify-site):not([data-admin-only]) .app-button.secondary{
  background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important
 }
-body:not([data-admin-only]) .chat-message{background:#edf6ff!important;color:#294f6e!important}
-body:not([data-admin-only]) .chat-message.mine{background:#dceeff!important;color:#174c78!important}
-body:not([data-admin-only]) .support-ticket{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important}
-body:not([data-admin-only]) .support-ticket.active{background:#edf6ff!important;border-color:#8fc5ef!important}
-body:not([data-admin-only]) .profile-avatar{background:#dceeff!important;color:#176db5!important;border:1px solid #b9d9f5!important}
-body:not([data-admin-only]) .status-pill.success,
-body:not([data-admin-only]) .status-pill.completed,
-body:not([data-admin-only]) .status-pill.received,
-body:not([data-admin-only]) .status-success,
-body:not([data-admin-only]) .status-completed{background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important}
-body:not([data-admin-only]) .status-failed,
-body:not([data-admin-only]) .status-cancelled,
-body:not([data-admin-only]) .status-expired{background:#fff0f1!important;color:#ad3c4d!important}
-body:not([data-admin-only]) .status-pending,
-body:not([data-admin-only]) .status-waiting{background:#fff6df!important;color:#866319!important}
-body:not([data-admin-only]) .notice{background:#edf6ff!important;border-color:#cfe3f6!important;color:#315c7c!important}
-body:not([data-admin-only]) .notice[data-kind=error]{background:#fff0f1!important;border-color:#f0cbd0!important;color:#a33b4a!important}
-body:not([data-admin-only]) .notice[data-kind=success]{background:#e7f8ef!important;border-color:#c5ead4!important;color:#167447!important}
-body:not([data-admin-only]) .app-header{background:#fff!important;border-color:#dceaf6!important;color:#173b5c!important}
-body:not([data-admin-only]) .app-brand,body:not([data-admin-only]) .brand{color:#173b5c!important}
-body:not([data-admin-only]) .app-panel{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important}
-body:not([data-admin-only]) .app-panel h2,body:not([data-admin-only]) .app-panel strong{color:#173b5c!important}
-body:not([data-admin-only]) .app-field{color:#58748e!important}
-body:not([data-admin-only]) .app-field input,body:not([data-admin-only]) .app-field select{background:#fff!important;color:#173b5c!important;border-color:#cbdff0!important}
-body:not([data-admin-only]) .search-picker-list{background:#fff!important;border-color:#d8e8f6!important}
-body:not([data-admin-only]) .search-picker-list button{color:#173b5c!important}
-body:not([data-admin-only]) .search-picker-list button:hover{background:#edf6ff!important}
-body:not([data-admin-only]) .customer-menu-panel{background:#fff!important;border-color:#d8e8f6!important}
-body:not([data-admin-only]) .customer-menu-panel a{color:#173b5c!important}
-body:not([data-admin-only]) .customer-menu-panel a:hover{background:#edf6ff!important;color:#176db5!important}
-body:not([data-admin-only]) .app-footer{background:#fff!important;border-color:#dceaf6!important}
-body:not([data-admin-only]) .app-footer a,body:not([data-admin-only]) .footer a{color:#247fc4!important}
+body:not(.bjverify-site):not([data-admin-only]) .chat-message{background:#edf6ff!important;color:#294f6e!important}
+body:not(.bjverify-site):not([data-admin-only]) .chat-message.mine{background:#dceeff!important;color:#174c78!important}
+body:not(.bjverify-site):not([data-admin-only]) .support-ticket{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .support-ticket.active{background:#edf6ff!important;border-color:#8fc5ef!important}
+body:not(.bjverify-site):not([data-admin-only]) .profile-avatar{background:#dceeff!important;color:#176db5!important;border:1px solid #b9d9f5!important}
+body:not(.bjverify-site):not([data-admin-only]) .status-pill.success,
+body:not(.bjverify-site):not([data-admin-only]) .status-pill.completed,
+body:not(.bjverify-site):not([data-admin-only]) .status-pill.received,
+body:not(.bjverify-site):not([data-admin-only]) .status-success,
+body:not(.bjverify-site):not([data-admin-only]) .status-completed{background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important}
+body:not(.bjverify-site):not([data-admin-only]) .status-failed,
+body:not(.bjverify-site):not([data-admin-only]) .status-cancelled,
+body:not(.bjverify-site):not([data-admin-only]) .status-expired{background:#fff0f1!important;color:#ad3c4d!important}
+body:not(.bjverify-site):not([data-admin-only]) .status-pending,
+body:not(.bjverify-site):not([data-admin-only]) .status-waiting{background:#fff6df!important;color:#866319!important}
+body:not(.bjverify-site):not([data-admin-only]) .notice{background:#edf6ff!important;border-color:#cfe3f6!important;color:#315c7c!important}
+body:not(.bjverify-site):not([data-admin-only]) .notice[data-kind=error]{background:#fff0f1!important;border-color:#f0cbd0!important;color:#a33b4a!important}
+body:not(.bjverify-site):not([data-admin-only]) .notice[data-kind=success]{background:#e7f8ef!important;border-color:#c5ead4!important;color:#167447!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-header{background:#fff!important;border-color:#dceaf6!important;color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-brand,body:not(.bjverify-site):not([data-admin-only]) .brand{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-panel{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-panel h2,body:not(.bjverify-site):not([data-admin-only]) .app-panel strong{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-field{color:#58748e!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-field input,body:not(.bjverify-site):not([data-admin-only]) .app-field select{background:#fff!important;color:#173b5c!important;border-color:#cbdff0!important}
+body:not(.bjverify-site):not([data-admin-only]) .search-picker-list{background:#fff!important;border-color:#d8e8f6!important}
+body:not(.bjverify-site):not([data-admin-only]) .search-picker-list button{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .search-picker-list button:hover{background:#edf6ff!important}
+body:not(.bjverify-site):not([data-admin-only]) .customer-menu-panel{background:#fff!important;border-color:#d8e8f6!important}
+body:not(.bjverify-site):not([data-admin-only]) .customer-menu-panel a{color:#173b5c!important}
+body:not(.bjverify-site):not([data-admin-only]) .customer-menu-panel a:hover{background:#edf6ff!important;color:#176db5!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-footer{background:#fff!important;border-color:#dceaf6!important}
+body:not(.bjverify-site):not([data-admin-only]) .app-footer a,body:not(.bjverify-site):not([data-admin-only]) .footer a{color:#247fc4!important}
 
 /* Admin pages load the shared customer stylesheet after admin-theme.css; keep admin light theme authoritative. */
 body[data-admin-only]{color-scheme:light!important;background:#f2f8ff!important;color:#173b5c!important}
