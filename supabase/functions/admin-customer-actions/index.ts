@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
 
     return json({ success: false, error: "Unsupported customer action." }, 400);
   } catch (error) {
-    console.error("BJVERIFY admin customer action failed:", error);
+    console.error("BojexSim admin customer action failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "The customer action could not be completed." }, 400);
   }
 });
