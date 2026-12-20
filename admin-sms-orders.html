@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091326"><title>SMS orders · BJVERIFY Admin</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091326"><title>SMS orders · BojexSim Admin</title>
 <link rel="stylesheet" href="styles.css?v=customer-ui-v1-20261127"><link rel="stylesheet" href="sparkle-app.css?v=customer-ui-contrast-v2-20261127"><link rel="stylesheet" href="admin-theme.css?v=admin-menu-floating-v5-20261129">
 <style>
 .sms-admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
@@ -10,7 +10,7 @@
 @media(max-width:600px){.sms-admin-metrics{grid-template-columns:1fr 1fr}.sms-admin-metrics article:last-child{grid-column:1/-1}}
 </style></head>
 <body data-admin-only="true" class="bjverify-app">
-<header class="topbar"><a class="brand" href="admin.html">BJVERIFY <span>ADMIN</span></a><nav><a href="admin.html">Overview</a><button class="signout-btn" type="button" data-signout>Sign out</button></nav></header>
+<header class="topbar"><a class="brand" href="admin.html">BojexSim <span>ADMIN</span></a><nav><a href="admin.html">Overview</a><button class="signout-btn" type="button" data-signout>Sign out</button></nav></header>
 <main class="container">
 <a class="back" href="admin.html">← Admin overview</a><div class="eyebrow">NUMBER PURCHASE MANAGEMENT</div><h1>SMS orders</h1><p class="muted">Live customer number orders from Server 1 and Server 2, including status, phone number and received OTP.</p>
 <div id="sms-orders-message" class="notice" role="status" hidden></div>
@@ -19,6 +19,6 @@
 <div class="sms-order-tools"><input id="sms-order-search" type="search" placeholder="Search customer, service, number, OTP or reference…" aria-label="Search SMS orders"><select id="sms-order-status" aria-label="Filter by order status"><option value="">All statuses</option></select><button id="sms-orders-refresh" class="btn secondary" type="button">Refresh orders</button></div>
 <p id="sms-order-count" class="muted" aria-live="polite">Loading orders…</p>
 <div class="sms-orders-table-wrap"><table class="sms-orders-table"><thead><tr><th>Date</th><th>Country / service</th><th>Server provider</th><th>Phone number</th><th>Status</th><th>Customer paid</th><th>OTP</th><th>Customer ID</th><th>Order ID</th></tr></thead><tbody id="sms-orders-body"><tr><td colspan="9">Loading secure SMS order records…</td></tr></tbody></table></div>
-</section></main><footer class="footer">BJVERIFY administration</footer>
+</section></main><footer class="footer">BojexSim administration</footer>
 <script type="module" src="auth.js?v=customer-navigation-v2-20261127"></script><script type="module" src="admin-nav.js?v=admin-menu-floating-v5-20261129"></script><script type="module" src="admin-sms-orders.js?v=admin-orders-v2-20261127"></script>
 </body></html>
