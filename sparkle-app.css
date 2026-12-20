@@ -834,20 +834,3 @@ body.dashboard-page .app-mobile-menu{position:relative!important;z-index:1002!im
 body.dashboard-page #dashboardMenu{z-index:1100!important;pointer-events:none!important}
 body.dashboard-page #dashboardMenu.show{pointer-events:auto!important}
 
-
-/* BojexSim dashboard: clear country-card wording; Quick Access cards are removed. */
-body.dashboard-page .dashboard-number-catalogues .dashboard-section-heading h2{
-  color:#173b5c!important;font-size:20px!important;font-weight:850!important;
-}
-body.dashboard-page .dashboard-number-catalogues .dashboard-section-heading p{
-  color:#405f7b!important;font-size:13px!important;line-height:1.55!important;
-}
-body.dashboard-page .dashboard-catalogue-card{
-  min-height:76px!important;padding:15px!important;gap:12px!important;
-}
-body.dashboard-page .dashboard-catalogue-copy strong{
-  color:#173b5c!important;font-size:15px!important;font-weight:850!important;line-height:1.3!important;
-}
-body.dashboard-page .dashboard-catalogue-copy small{
-  display:block!important;color:#405f7b!important;font-size:12px!important;font-weight:600!important;line-height:1.45!important;margin-top:4px!important;
-}
