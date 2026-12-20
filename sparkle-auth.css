@@ -58,3 +58,14 @@ body{background:#f2f8ff!important;color:#173b5c!important}
 .auth-submit,.auth-form button[type=submit]{background:#2788df!important;border-color:#2788df!important;color:#fff!important}
 .auth-switch a,.auth-card a:not(.auth-back){color:#2479bc!important}
 .auth-icon{background:#e5f2ff!important;color:#2479bc!important;border-color:#cfe3f6!important}
+
+
+/* Final auth-page logo and contrast corrections. */
+.auth-brand-mark{background:#e7f3ff!important;border:1px solid #b9d9f5!important;color:#2479bc!important;box-shadow:0 4px 14px rgba(31,100,158,.10)!important}
+.auth-brand-mark svg{filter:none!important}
+.auth-card:before{display:none!important}
+.auth-form input:not([type=checkbox]){background:#fff!important;color:#173b5c!important;border-color:#cbdff0!important}
+.auth-form input:not([type=checkbox])::placeholder{color:#91a4b7!important}
+.auth-form>label:not(.auth-consent){color:#173b5c!important}
+.auth-consent{color:#526f88!important}
+.auth-submit{background:#2788df!important;color:#fff!important}
