@@ -157,3 +157,4 @@ function renderBusinessMetrics() {
 }
 
 $("#admin-refresh")?.addEventListener("click", loadOverview);
+$("#admin-refresh-sales")?.addEventListener("click", loadOverview);
