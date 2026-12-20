@@ -26,7 +26,9 @@ const currentPath = window.location.pathname;
 const onAuthPage = /\/(login|signup|forgot-password)\.html$/.test(currentPath) || currentPath.endsWith("/");
 
 async function guardPage() {
-  if (onAuthPage) return;
+  // The admin dashboard has its own single session/role check in admin.js.
+  // Running a second independent guard here can race the dashboard's Supabase client.
+  if (document.body.dataset.adminOnly === "true" || onAuthPage) return;
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error || !session) {
     go("login.html?next=" + encodeURIComponent(currentPath.split("/").pop() || "dashboard.html"));
@@ -39,7 +41,9 @@ async function guardPage() {
 }
 
 await guardPage();
-void setupCustomerNotificationPopups();
+if (document.body.dataset.adminOnly !== "true") {
+  void setupCustomerNotificationPopups();
+}
 
 // A short, branded hand-off after successful authentication.
 if (window.location.pathname.endsWith("/welcome.html")) {
