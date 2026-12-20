@@ -1,6 +1,6 @@
-# BojexSim SMS
+# BojexSim
 
-BojexSim SMS is a virtual-number and incoming SMS platform. The former DelajiPay bill-payment product has been retired from this repository.
+BojexSim is a virtual-number and incoming SMS platform. The former DelajiPay bill-payment product has been retired from this repository.
 
 ## Product scope
 
@@ -19,7 +19,7 @@ BojexSim SMS is a virtual-number and incoming SMS platform. The former DelajiPay
 
 ## Current implementation status
 
-- Public BojexSim SMS landing page and responsive brand identity.
+- Public BojexSim landing page and responsive brand identity.
 - Rebranded login, signup and password recovery.
 - BojexSim customer dashboard, number discovery interface and SMS inbox shell.
 - Existing Supabase Auth, wallet ledger and Paystack funding foundation retained.
@@ -30,7 +30,7 @@ BojexSim SMS is a virtual-number and incoming SMS platform. The former DelajiPay
 
 The previous Delight Vendor Logs Supabase project contains read-only reference implementations for VirtualSMS, Fetch SMS and TextVerified. Those implementations have not been modified.
 
-BojexSim SMS will use its own provider credentials stored as Supabase Edge Function secrets:
+BojexSim will use its own provider credentials stored as Supabase Edge Function secrets:
 
 - `VIRTUALSMS_API_KEY`
 - `FETCHSMS_API_KEY`
