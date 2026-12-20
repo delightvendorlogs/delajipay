@@ -487,7 +487,7 @@ const dateNG = (value) => new Date(value).toLocaleString("en-NG", {
   dateStyle: "medium", timeStyle: "short"
 });
 const safeText = (value, fallback = "—") => value == null || value === "" ? fallback : String(value);
-const customerTransactionTitle = (value, fallback = "Wallet transaction") => { const raw = safeText(value, fallback).trim(); if (/sparkle\s*sms/i.test(raw)) { if (/refund|reversal/i.test(raw)) return "Number order refund"; if (/virtual/i.test(raw)) return "Virtual number activity"; return "Virtual number transaction"; } return raw.replace(/\bdelajipay\b/ig, "BojexSim").replace(/\bbj\s*verify\b/ig, "BojexSim"); };
+const customerTransactionTitle = (value, fallback = "Wallet transaction") => { const raw = safeText(value, fallback).trim(); if (/sparkle\s*sms/i.test(raw)) { if (/refund|reversal/i.test(raw)) return "Virtual number refund"; if (/virtual/i.test(raw)) return "Virtual number purchase"; return "Virtual number transaction"; } return raw.replace(/\bdelajipay\b/ig, "BojexSim").replace(/\bbj\s*verify\b/ig, "BojexSim"); };
 
 async function loadTransactions() {
   const list = document.querySelector("[data-transactions-list]");
