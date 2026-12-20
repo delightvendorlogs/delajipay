@@ -65,6 +65,10 @@
 <div><div class="admin-eyebrow">PLATFORM CONTROL CENTRE</div><h1>Admin Dashboard</h1><div class="admin-identity">Signed in as <strong id="admin-user">Administrator</strong> · <span id="admin-updated">Loading live data…</span></div></div>
 <div class="admin-actions"><button class="admin-button primary" id="admin-refresh" type="button">Refresh</button></div>
 </section>
+<section class="admin-welcome">
+<div class="admin-welcome-copy"><h2>Welcome to BojexSim Admin Dashboard</h2><p>Manage your virtual-number platform from one place. Monitor sales, customers, wallet activity and orders, while using the menu to manage the platform.</p></div>
+<div class="admin-welcome-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z"/><path d="m13.5 20.3 4.3 4.2 8.7-9"/></svg></div>
+</section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div><div class="admin-data-note" id="admin-data-note" hidden></div>
 <section class="admin-section-heading admin-overview-tools">
 <div><h2>Total sales</h2><p>Filter sales by date, status and service.</p></div>
@@ -82,22 +86,33 @@
 <article class="admin-stat"><small>Total profit</small><strong id="stat-profit">—</strong></article>
 </section>
 <p class="admin-panel-note" style="margin:10px 2px 0">Sales and profit are calculated from actual virtual-number orders and their saved provider costs in the selected date range.</p>
-<section class="admin-section-heading"><div><h2>All-time activity</h2><p>Lifetime virtual-number activity.</p></div></section>
+<section class="admin-section-heading"><div><h2>All-time activity</h2><p>Lifetime deposits and virtual-number sales.</p></div></section>
 <section class="admin-stat-grid" aria-label="All-time activity">
-<article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong></article>
-<article class="admin-stat"><small>Completed orders, all time</small><strong id="stat-all-orders">—</strong></article>
-<article class="admin-stat"><small>Total customers</small><strong id="stat-customers">—</strong></article>
+<article class="admin-stat"><small>Total deposits</small><strong id="stat-deposits">—</strong><span class="admin-stat-sub" id="stat-deposit-count">— verified deposits</span></article>
+<article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong><span class="admin-stat-sub" id="stat-all-orders">— completed orders</span></article>
 </section>
-<div class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></div>
+<section class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></section>
 <section class="admin-stat-grid" aria-label="Customer overview">
 <article class="admin-stat"><small>Total customers</small><strong id="stat-customer-total">—</strong></article>
-<article class="admin-stat"><small>Orders placed, all time</small><strong id="stat-order-total">—</strong></article>
+<article class="admin-stat"><small>Verified customers</small><strong id="stat-verified">—</strong></article>
+<article class="admin-stat"><small>Unverified customers</small><strong id="stat-unverified">—</strong></article>
+<article class="admin-stat"><small>Customers with deposits</small><strong id="stat-with-deposits">—</strong></article>
+<article class="admin-stat"><small>Customers without deposits</small><strong id="stat-without-deposits">—</strong></article>
 </section>
+<section class="admin-section-heading"><div><h2>Platform totals</h2><p>Current all-time platform overview.</p></div></section>
+<section class="admin-stat-grid" aria-label="Platform totals">
+<article class="admin-stat"><small>Total users</small><strong id="stat-users">—</strong></article>
+<article class="admin-stat"><small>Total wallet balance</small><strong id="stat-wallet-balance">—</strong></article>
+<article class="admin-stat"><small>Total orders</small><strong id="stat-total-orders">—</strong></article>
+<article class="admin-stat"><small>Total transactions</small><strong id="stat-transactions">—</strong></article>
+</section>
+<section class="admin-section-heading"><div><h2>Admin Overview</h2><p>Platform management at a glance.</p></div></section>
+<section class="admin-panel"><p class="admin-panel-note">Use the administrator menu to manage customers, wallets, SMS orders, SMS board settings, providers, pricing, platform settings, support and notifications.</p></section>
 
 
 </main>
 <footer class="admin-footer">BojexSim administration · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
 <script type="module" src="auth.js?v=bojexsim-admin-auth-v12"></script>
-<script type="module" src="admin.js?v=bojexsim-dashboard-v14"></script>
+<script type="module" src="admin.js?v=bojexsim-dashboard-v15"></script>
 <script type="module" src="admin-nav.js?v=bojexsim-admin-menu-v12"></script>
 </body></html>
