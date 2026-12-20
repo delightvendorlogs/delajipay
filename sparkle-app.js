@@ -8,7 +8,36 @@ if(dashboardMenu){
  menuClose?.addEventListener("click",closeDashboardMenu);
  dashboardMenu.addEventListener("click",event=>{if(event.target===dashboardMenu)closeDashboardMenu();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeDashboardMenu();});
- (async()=>{try{let {data:{session}}=await supabase.auth.getSession();if(session){const refreshed=await supabase.auth.refreshSession();if(!refreshed.error&&refreshed.data?.session)session=refreshed.data.session;}const user=session?.user;if(!user)return;const name=user.user_metadata?.full_name?.trim()||user.email||"Customer";const nameNode=document.querySelector("#dashboardMenuName"),emailNode=document.querySelector("#dashboardMenuEmail");if(nameNode)nameNode.textContent=name;if(emailNode)emailNode.textContent=user.email||"—";let admin=String(user.app_metadata?.role||"").trim().toLowerCase()==="admin";if(!admin){try{const {data,error}=await supabase.rpc("is_admin");if(!error)admin=data===true||data==="true"||(Array.isArray(data)&&data.some(x=>x===true));}catch{}}if(!admin){try{const {data:adminRow,error}=await supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(!error)admin=!!adminRow;}catch{}}const adminLink=document.querySelector("#dashboardAdminLink"),adminDivider=document.querySelector("#dashboardAdminDivider");if(adminLink){adminLink.hidden=!admin;adminLink.style.display=admin?"flex":"none";adminLink.setAttribute("aria-hidden",String(!admin));}if(adminDivider){adminDivider.hidden=!admin;adminDivider.style.display=admin?"block":"none";}if(admin){adminLink?.setAttribute("aria-label","Open administrator dashboard");}}catch(error){console.warn("Dashboard account menu could not verify the administrator role:",error);}})();
+ (async()=>{
+  const adminLink=document.querySelector("#dashboardAdminLink");
+  const adminDivider=document.querySelector("#dashboardAdminDivider");
+  const showAdminLink=()=>{
+    if(adminLink){adminLink.hidden=false;adminLink.style.display="flex";adminLink.setAttribute("aria-hidden","false");adminLink.setAttribute("data-role-verified","admin");}
+    if(adminDivider){adminDivider.hidden=false;adminDivider.style.display="block";}
+  };
+  try{
+    let {data:{session}}=await supabase.auth.getSession();
+    if(session){
+      const refreshed=await supabase.auth.refreshSession();
+      if(!refreshed.error&&refreshed.data?.session)session=refreshed.data.session;
+    }
+    const user=session?.user;
+    if(!user)return;
+    const name=user.user_metadata?.full_name?.trim()||user.email||"Customer";
+    const nameNode=document.querySelector("#dashboardMenuName");
+    const emailNode=document.querySelector("#dashboardMenuEmail");
+    if(nameNode)nameNode.textContent=name;
+    if(emailNode)emailNode.textContent=user.email||"—";
+    let admin=String(user.app_metadata?.role||"").trim().toLowerCase()==="admin";
+    if(!admin){
+      const {data:adminRow,error}=await supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+      if(!error&&adminRow?.user_id===user.id)admin=true;
+    }
+    if(admin)showAdminLink();
+  }catch(error){
+    console.warn("Dashboard administrator menu check failed:",error);
+  }
+ })();
 }else{
  menu?.addEventListener("click",()=>{const open=nav?.classList.toggle("open")||false;menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";});
  nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");if(menu)menu.textContent="☰";}));
