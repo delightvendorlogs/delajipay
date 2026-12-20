@@ -171,10 +171,10 @@ async function refreshWalletUI() {
     const item = document.createElement("article");
     item.className = "tile wallet-ledger-item ledger-" + String(entry.entry_type || "other").toLowerCase();
     const title = document.createElement("b");
-    title.textContent = entry.description || (
+    title.textContent = customerTransactionTitle(entry.description, (
       entry.entry_type === "credit" ? "Wallet credit" :
       entry.entry_type === "debit" ? "Wallet debit" : "Wallet reversal"
-    );
+    ));
     const meta = document.createElement("small");
     const date = new Date(entry.created_at).toLocaleString("en-NG", {
       dateStyle: "medium", timeStyle: "short"
