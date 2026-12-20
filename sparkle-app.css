@@ -399,3 +399,60 @@ body.dashboard-page .dashboard-footer{padding-bottom:85px}
 
 body.dashboard-page .dashboard-catalogue-flag img{display:block;width:28px;height:20px;object-fit:cover;border-radius:3px}
 body.dashboard-page .dashboard-catalogue-flag svg{width:21px;height:21px;fill:none;stroke:#237fc9;stroke-width:1.5;stroke-linecap:round}
+
+
+/* BojexSim unified light-blue and white theme */
+:root{--app-bg:#f3f8ff;--app-panel:#ffffff;--app-panel2:#f5faff;--app-line:#d9e8f7;--app-text:#18324d;--app-muted:#71869c;--app-blue:#2687df;--app-cyan:#65bdf2}
+body.bjverify-app{background:#f3f8ff!important;color:#18324d!important}
+body.bjverify-app .app-header{background:#fff!important;border-bottom:1px solid #e0ebf5!important;color:#18324d!important;box-shadow:0 3px 16px #1d5d9010}
+body.bjverify-app .app-brand-word{color:#173b5c!important}
+body.bjverify-app .app-brand-word em{color:#2586d8!important}
+body.bjverify-app .app-wrap{color:#18324d!important}
+body.bjverify-app .app-eyebrow{color:#2586d8!important}
+body.bjverify-app .app-welcome h1,body.bjverify-app .app-panel h2,body.bjverify-app .app-service-card strong,body.bjverify-app .app-list-row strong{color:#173b5c!important}
+body.bjverify-app .app-subtitle,body.bjverify-app .app-panel-intro,body.bjverify-app .app-service-card small,body.bjverify-app .app-list-row small{color:#71869c!important}
+body.bjverify-app .app-panel,body.bjverify-app .app-service-card,body.bjverify-app .provider-card,body.bjverify-app .app-country-result,body.bjverify-app .app-list-row{background:#fff!important;border:1px solid #dfebf6!important;color:#18324d!important;box-shadow:0 5px 18px #245b8510}
+body.bjverify-app .app-service-icon{background:#e8f4ff!important;color:#237fc9!important}
+body.bjverify-app .app-wallet{background:linear-gradient(125deg,#e7f4ff,#d6ebff)!important;border:1px solid #c5e0f8!important;color:#173b5c!important;box-shadow:0 10px 28px #2777b51a!important}
+body.bjverify-app .app-wallet-label{color:#587a98!important}
+body.bjverify-app .app-wallet strong{color:#123c62!important}
+body.bjverify-app .app-field{color:#59748d!important}
+body.bjverify-app .app-field input,body.bjverify-app .app-field select,body.bjverify-app .search-picker input{background:#fff!important;border:1px solid #d4e3f1!important;color:#18324d!important}
+body.bjverify-app .search-picker-list{background:#fff!important;border-color:#d4e3f1!important;box-shadow:0 14px 32px #1b4c7520!important}
+body.bjverify-app .search-picker-option{color:#18324d!important}
+body.bjverify-app .search-picker-option:hover,body.bjverify-app .search-picker-option:focus{background:#eaf5ff!important;color:#176db5!important}
+body.bjverify-app .app-button,body.bjverify-app .app-wallet-actions a{background:#2788df!important;color:#fff!important}
+body.bjverify-app .app-button.secondary,body.bjverify-app .app-wallet-actions a.secondary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
+body.bjverify-app .app-note{background:#edf7ff!important;border:1px solid #cfe5f8!important;color:#426783!important}
+body.bjverify-app .app-empty{background:#f8fbff!important;border-color:#d7e6f3!important;color:#71869c!important}
+body.bjverify-app .app-empty strong{color:#254c6e!important}
+body.bjverify-app .app-footer{background:#fff!important;border-color:#e0ebf5!important;color:#71869c!important}
+body.bjverify-app .app-footer a{color:#3979ad!important}
+body.bjverify-app .activity-order-card,body.bjverify-app .recent-activity-row{background:#fff!important;border-color:#dfebf6!important;color:#18324d!important}
+body.bjverify-app .activity-order-identity strong,body.bjverify-app .activity-order-number,body.bjverify-app .recent-activity-row strong{color:#18324d!important}
+body.bjverify-app .activity-order-identity span,body.bjverify-app .activity-order-date,body.bjverify-app .recent-activity-row small{color:#71869c!important}
+body.bjverify-app .activity-order-bottom{border-color:#e5eef6!important}
+body.bjverify-app .activity-order-price{color:#2079c2!important}
+body.bjverify-app .activity-status{background:#eaf3fc!important;color:#3b6488!important}
+body.bjverify-app .activity-status.status-received,body.bjverify-app .activity-status.status-completed{background:#e5f7ef!important;color:#18794e!important}
+body.bjverify-app .activity-status.status-failed,body.bjverify-app .activity-status.status-expired,body.bjverify-app .activity-status.status-cancelled,body.bjverify-app .activity-status.status-refunded{background:#fff0f1!important;color:#b23e50!important}
+body.bjverify-app .activity-status.status-waiting,body.bjverify-app .activity-status.status-unknown,body.bjverify-app .activity-status.status-creating{background:#fff6df!important;color:#8a6416!important}
+body.bjverify-app .dashboard-menu-overlay{background:#173b5c55!important}
+body.bjverify-app .dashboard-side-menu{background:#fff!important}
+body.bjverify-app .dashboard-menu-head,body.bjverify-app .dashboard-menu-user strong,body.bjverify-app .dashboard-menu-links>a{color:#173b5c!important}
+body.bjverify-app .dashboard-menu-user{background:#edf6ff!important}
+body.bjverify-app .dashboard-menu-links>a:hover{background:#eff7ff!important}
+body.bjverify-app .dashboard-menu-links>a span{background:#e6f3ff!important;color:#247fc4!important}
+body.bjverify-app .dashboard-menu-divider{background:#e3edf6!important}
+body.bjverify-app .app-mobile-menu{background:#edf6ff!important;border-color:#d6e7f6!important;color:#246fae!important}
+body.bjverify-app .number-entry-card,body.bjverify-app .catalogue-selected-service,body.bjverify-app .country-choice{background:#fff!important;border-color:#dce9f5!important;color:#18324d!important}
+body.bjverify-app .number-entry-card strong,body.bjverify-app .catalogue-selected-service strong{color:#173b5c!important}
+body.bjverify-app .number-entry-card small,body.bjverify-app .catalogue-selected-service small{color:#71869c!important}
+body.bjverify-app .number-entry-flag{background:#eaf5ff!important}
+body.bjverify-app .catalogue-tab{background:#f1f7fd!important;border-color:#d5e5f3!important;color:#426783!important}
+body.bjverify-app .catalogue-tab[aria-selected=true]{background:#dceeff!important;border-color:#8fc5ef!important;color:#176db5!important}
+body.bjverify-app .app-country-result button{background:#e7f3ff!important;border-color:#c5def3!important;color:#216da9!important}
+body.bjverify-app .message-code{background:#edf7ff!important;border-color:#b8d9f2!important;color:#176da9!important}
+body.bjverify-app .dashboard-bottom-nav{background:#fff!important;border-color:#e0ebf5!important}
+body.bjverify-app .dashboard-bottom-nav a{color:#8193a5!important}
+body.bjverify-app .dashboard-bottom-nav a[aria-current=page]{color:#247fc4!important}
