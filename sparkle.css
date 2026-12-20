@@ -134,7 +134,7 @@
 @media(max-width:680px){.demo-delivery-status{margin:13px auto 7px;padding:10px 15px;gap:10px}.delivery-check{width:38px;height:38px;flex-basis:38px}.delivery-check svg{width:25px;height:25px}.demo-sms-code{padding:9px 12px}.demo-sms-code strong{font-size:19px}}
 
 
-/* BJVERIFY motion system: subtle, lightweight and accessible. */
+/* BojexSim motion system: subtle, lightweight and accessible. */
 .primary-button,.secondary-button,.nav-cta,.text-link{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease,background-position .45s ease}
 .primary-button:hover,.nav-cta:hover{transform:translateY(-2px) scale(1.025);filter:brightness(1.06);box-shadow:0 13px 32px #268fe55a}
 .secondary-button:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0003;border-color:#4b83ad}
@@ -153,7 +153,7 @@
 }
 
 
-/* Subtle BJVERIFY polish: restrained CTA motion and selection feedback. */
+/* Subtle BojexSim polish: restrained CTA motion and selection feedback. */
 .primary-button,.nav-cta{
   background-size:200% 100%;
   background-position:0% 50%;
@@ -175,7 +175,7 @@
 }
 
 
-/* BJVERIFY refinement: sticky glass navigation and clearer card/badge feedback. */
+/* BojexSim refinement: sticky glass navigation and clearer card/badge feedback. */
 .bjverify-header{position:sticky;top:0;background:rgba(9,19,38,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
 .bjverify-header.is-scrolled{background:rgba(9,19,38,.9);border-bottom:1px solid rgba(112,190,230,.16);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .destination-card:hover{box-shadow:0 14px 34px rgba(26,143,205,.13),0 0 0 1px rgba(92,190,226,.08)}
@@ -184,5 +184,5 @@
 @keyframes badgeGlow{0%,100%{box-shadow:0 15px 40px #0005,0 0 0 rgba(81,190,225,0)}50%{box-shadow:0 15px 40px #0005,0 0 20px rgba(81,190,225,.13)}}
 @media(prefers-reduced-motion:reduce){.tag-top,.tag-bottom{animation:none!important}}
 
-/* BJVERIFY identity polish */
+/* BojexSim identity polish */
 .bjverify-brand .brand-mark{border:1px solid #8de9fb;background:radial-gradient(circle at 28% 20%,#285b82,#10213d 72%);box-shadow:0 0 0 3px #38bde812,0 8px 25px #168acb45;transition:transform .28s ease,box-shadow .28s ease}.bjverify-brand:hover .brand-mark{transform:rotate(7deg) scale(1.06);box-shadow:0 0 0 4px #38bde81c,0 10px 30px #168acb70}.bjverify-brand .brand-word{font-weight:850;letter-spacing:-.9px;text-shadow:0 0 18px #5acff51a}
