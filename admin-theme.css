@@ -149,3 +149,22 @@ body[data-admin-only] .status-expired{background:#fff0f1!important;color:#ad3c4d
 body[data-admin-only] .admin-button.primary,
 body[data-admin-only] .btn-primary,
 body[data-admin-only] button.primary{background:#2788df!important;color:#fff!important}
+
+
+/* High-contrast SMS order table: this page has legacy inline navy styles. */
+body[data-admin-only] .sms-admin-metrics article{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 5px 18px rgba(31,100,158,.08)!important}
+body[data-admin-only] .sms-admin-metrics article small{color:#71869c!important}
+body[data-admin-only] .sms-admin-metrics article strong{color:#176db5!important}
+body[data-admin-only] .sms-orders-table-wrap{background:#fff!important;border-color:#d8e8f6!important}
+body[data-admin-only] .sms-orders-table th{background:#eaf4fd!important;color:#246b9f!important;border-color:#d8e8f6!important}
+body[data-admin-only] .sms-orders-table td{background:#fff!important;color:#244761!important;border-color:#e2edf6!important}
+body[data-admin-only] .sms-orders-table td.status-cell{color:#176db5!important;font-weight:800!important}
+body[data-admin-only] .sms-orders-table .status-cell[data-status="received"],body[data-admin-only] .sms-orders-table .status-cell[data-status="completed"]{color:#18794e!important}
+body[data-admin-only] .sms-orders-table .status-cell[data-status="failed"],body[data-admin-only] .sms-orders-table .status-cell[data-status="cancelled"],body[data-admin-only] .sms-orders-table .status-cell[data-status="refunded"],body[data-admin-only] .sms-orders-table .status-cell[data-status="expired"]{color:#b23e50!important}
+body[data-admin-only] #sms-order-count,body[data-admin-only] #sms-order-updated{color:#526f88!important}
+body[data-admin-only] #sms-orders-body .empty{background:#fff!important;color:#71869c!important}
+body[data-admin-only] .admin-nav-menu>summary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
+body[data-admin-only] .admin-nav-menu>summary:before{color:#247fc4!important}
+body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 18px 48px rgba(24,65,99,.18)!important}
+body[data-admin-only] .admin-nav-menu-panel a{color:#173b5c!important}
+body[data-admin-only] .admin-nav-menu-panel a:hover,body[data-admin-only] .admin-nav-menu-panel a[aria-current=page]{background:#edf6ff!important;color:#176db5!important}
