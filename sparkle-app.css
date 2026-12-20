@@ -714,3 +714,13 @@ body.bjverify-app .number-card-bottom,body.bjverify-app .message-label,body.bjve
 body.bjverify-app .purchased-number,body.bjverify-app .number-value,body.bjverify-app .sms-number-value{color:#fff!important}
 body.bjverify-app .referral-stat strong,body.bjverify-app .referral-item strong{color:#173b5c!important}
 body.bjverify-app .referral-stat small,body.bjverify-app .referral-item small{color:#71869c!important}
+
+/* Make purchased-number panels readable on the SMS inbox cards. */
+body.bjverify-app .activity-order-bottom{background:#edf6ff!important;border:1px solid #d8e8f6!important;border-radius:10px!important;padding:10px 11px!important;margin-top:12px!important}
+body.bjverify-app .activity-order-number{color:#173b5c!important;font-weight:800!important}
+body.bjverify-app .activity-order-date{color:#71869c!important}
+body.bjverify-app .activity-order-price{color:#176db5!important;font-weight:800!important}
+body.bjverify-app .activity-status{border:1px solid #d8e8f6!important}
+body.bjverify-app .activity-status.status-received,body.bjverify-app .activity-status.status-completed{background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important}
+body.bjverify-app .activity-status.status-failed,body.bjverify-app .activity-status.status-expired,body.bjverify-app .activity-status.status-cancelled,body.bjverify-app .activity-status.status-refunded{background:#fff0f1!important;color:#ad3c4d!important;border-color:#f1cbd1!important}
+body.bjverify-app .activity-status.status-waiting,body.bjverify-app .activity-status.status-unknown,body.bjverify-app .activity-status.status-creating{background:#fff6df!important;color:#866319!important;border-color:#f1dfad!important}
