@@ -1,4 +1,4 @@
-/* Shared BJVERIFY administrator theme: navy surfaces, cyan accents, high-contrast controls. */
+/* Shared BojexSim administrator theme: navy surfaces, cyan accents, high-contrast controls. */
 body[data-admin-only]{color-scheme:dark;background:radial-gradient(ellipse at 12% 0%,#1a47712b,transparent 38%),#091326!important;color:#eaf3ff!important;font-family:'DM Sans',Inter,system-ui,sans-serif}
 body[data-admin-only] .topbar,body[data-admin-only] .app-header{background:#0a172b!important;border-bottom:1px solid #263b58!important;color:#eaf3ff!important}
 body[data-admin-only] .brand,body[data-admin-only] .app-brand{color:#f0f6ff!important}
