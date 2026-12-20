@@ -15,6 +15,7 @@ const showError = (message) => {
   const node = $("#admin-error");
   if (node) { node.hidden = false; node.textContent = message; }
 };
+let allSmsOrders = [];
 
 let { data: { session }, error: sessionError } = await supabase.auth.getSession();
 if (session) {
@@ -36,36 +37,31 @@ if (sessionError || !session) {
 } else {
   setText("#admin-user", session.user.email || "Administrator");
   await loadOverview();
+  $("#admin-period")?.addEventListener("change", () => {
+    const custom = $("#admin-custom-dates");
+    if (custom) custom.hidden = $("#admin-period").value !== "custom";
+    renderBusinessMetrics();
+  });
+  $("#admin-start-date")?.addEventListener("change", renderBusinessMetrics);
+  $("#admin-end-date")?.addEventListener("change", renderBusinessMetrics);
 }
 
 async function loadOverview() {
-  const [profiles, funding, ledger, vtuOrders, smsOrders, board] = await Promise.all([
+  const button = $("#admin-refresh");
+  if (button) { button.disabled = true; button.textContent = "Refreshing…"; }
+  const [profiles, ledger, smsOrders, board] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("funding_transactions").select("amount_kobo,status,created_at").order("created_at", { ascending: false }).limit(5000),
     supabase.from("wallet_ledger").select("id,entry_type,amount_kobo,description,status,created_at").order("created_at", { ascending: false }).limit(12),
-    supabase.from("service_orders").select("status").limit(5000),
-    supabase.from("sparkle_sms_orders").select("status").limit(5000),
+    supabase.from("sparkle_sms_orders").select("id,customer_price_kobo,provider_cost_kobo,status,created_at,country_name,service_name,phone_number").order("created_at", { ascending: false }).limit(5000),
     supabase.from("platform_settings").select("sms_board_config").eq("singleton", true).maybeSingle()
   ]);
+  const failures = [profiles, ledger, smsOrders, board].filter(result => result.error);
+  if (failures.length) showError("Some dashboard information could not be loaded. Check administrator access and database permissions, then refresh.");
+  else { const node = $("#admin-error"); if (node) { node.hidden = true; node.textContent = ""; } }
 
-  const failures = [profiles, funding, ledger, vtuOrders, smsOrders, board].filter(result => result.error);
-  if (failures.length) {
-    showError("Some dashboard information could not be loaded. Check admin access and database permissions, then refresh.");
-  }
-
-  const fundRows = funding.data || [];
-  const successfulFunding = fundRows.filter(row => row.status === "successful");
-  const postedCredits = (ledger.data || []).filter(row => row.entry_type === "credit" && row.status === "posted");
-  const totalFundedKobo = successfulFunding.reduce((sum, row) => sum + Number(row.amount_kobo || 0), 0);
-  const pendingPayments = fundRows.filter(row => ["initiated", "pending"].includes(String(row.status).toLowerCase())).length
-    + (vtuOrders.data || []).filter(row => ["initiated", "pending", "processing", "waiting", "unknown", "creating"].includes(String(row.status).toLowerCase())).length
-    + (smsOrders.data || []).filter(row => ["initiated", "pending", "processing", "waiting", "unknown", "creating"].includes(String(row.status).toLowerCase())).length;
-
+  allSmsOrders = smsOrders.data || [];
   setText("#stat-customers", profiles.count == null ? "—" : profiles.count.toLocaleString("en-NG"));
-  setText("#stat-funding", money(totalFundedKobo));
-  setText("#stat-payments", successfulFunding.length.toLocaleString("en-NG"));
-  setText("#stat-pending", pendingPayments.toLocaleString("en-NG"));
-  setText("#stat-ledger", postedCredits.length.toLocaleString("en-NG"));
+  renderBusinessMetrics();
 
   const serviceList = $("#admin-services");
   if (serviceList) {
@@ -108,15 +104,59 @@ async function loadOverview() {
     }
     if (!ledger.data?.length) activity.textContent = "No wallet activity has been recorded yet.";
   }
-
   setText("#admin-updated", "Updated " + new Date().toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" }));
+  if (button) { button.disabled = false; button.textContent = "↻ Refresh dashboard"; }
 }
 
-$("#admin-refresh")?.addEventListener("click", async () => {
-  const button = $("#admin-refresh");
-  button.disabled = true;
-  button.textContent = "Refreshing…";
-  await loadOverview();
-  button.disabled = false;
-  button.textContent = "Refresh data";
-});
+function selectedPeriodOrders() {
+  const period = $("#admin-period")?.value || "today";
+  const now = new Date();
+  let start = null, end = null;
+  if (period === "today") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  } else if (period === "last7") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  } else if (period === "last30") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+    end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  } else if (period === "year") {
+    start = new Date(now.getFullYear(), 0, 1);
+    end = new Date(now.getFullYear() + 1, 0, 1);
+  } else if (period === "custom") {
+    const from = $("#admin-start-date")?.value;
+    const to = $("#admin-end-date")?.value;
+    if (!from || !to) return null;
+    start = new Date(from + "T00:00:00");
+    end = new Date(to + "T00:00:00");
+    end.setDate(end.getDate() + 1);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start >= end) return null;
+  }
+  return allSmsOrders.filter(order => {
+    const created = new Date(order.created_at);
+    return !Number.isNaN(created.getTime()) && (!start || created >= start) && (!end || created < end);
+  });
+}
+
+function renderBusinessMetrics() {
+  const rows = selectedPeriodOrders();
+  if (!rows) {
+    for (const id of ["#stat-sales","#stat-orders","#stat-aov","#stat-profit","#stat-missing-cost","#stat-pending"]) setText(id, "Select dates");
+    return;
+  }
+  const completed = rows.filter(order => ["received","completed","success","successful"].includes(String(order.status || "").toLowerCase()));
+  const pending = rows.filter(order => ["waiting","creating","unknown","pending","processing","initiated"].includes(String(order.status || "").toLowerCase()));
+  const salesKobo = completed.reduce((sum, order) => sum + Number(order.customer_price_kobo || 0), 0);
+  const withCost = completed.filter(order => order.provider_cost_kobo !== null && order.provider_cost_kobo !== undefined && Number.isFinite(Number(order.provider_cost_kobo)));
+  const profitKobo = withCost.reduce((sum, order) => sum + Number(order.customer_price_kobo || 0) - Number(order.provider_cost_kobo || 0), 0);
+  const missingCost = completed.length - withCost.length;
+  setText("#stat-sales", money(salesKobo));
+  setText("#stat-orders", rows.length.toLocaleString("en-NG"));
+  setText("#stat-aov", completed.length ? money(salesKobo / completed.length) : money(0));
+  setText("#stat-profit", withCost.length ? money(profitKobo) : "—");
+  setText("#stat-missing-cost", missingCost.toLocaleString("en-NG"));
+  setText("#stat-pending", pending.length.toLocaleString("en-NG"));
+}
+
+$("#admin-refresh")?.addEventListener("click", loadOverview);
