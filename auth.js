@@ -389,72 +389,77 @@ if (!onAuthPage && !isAdminPage) {
     toggle.setAttribute("aria-label", "Open menu");
     toggle.setAttribute("aria-expanded", "false");
 
-    let nav = header.querySelector(".app-nav");
-    if (!nav) {
-      nav = document.createElement("nav");
-      header.append(nav);
+    // The dashboard owns a dedicated side drawer. Do not create a second
+    // dropdown or attach a second click handler to its hamburger button.
+    const hasDashboardDrawer = Boolean(document.querySelector("#dashboardMenu"));
+    if (!hasDashboardDrawer) {
+      let nav = header.querySelector(".app-nav");
+      if (!nav) {
+        nav = document.createElement("nav");
+        header.append(nav);
+      }
+      nav.className = "app-nav";
+      nav.setAttribute("aria-label", "Main navigation");
+      nav.replaceChildren();
+
+      const activeSection = currentCustomerFile.startsWith("wallet") ? "wallet.html"
+        : currentCustomerFile.startsWith("transaction") ? "transactions.html"
+        : currentCustomerFile === "dashboard.html" ? "dashboard.html"
+        : currentCustomerFile === "numbers.html" ? "numbers.html"
+        : currentCustomerFile === "inbox.html" ? "inbox.html"
+        : currentCustomerFile === "profile.html" ? "profile.html" : "";
+
+      const links = [
+        ["dashboard.html", "Dashboard"],
+        ["numbers.html", "Buy a number"],
+        ["inbox.html", "SMS inbox"],
+        ["wallet.html", "Wallet"],
+        ["wallet-history.html", "Wallet activity"],
+        ["transactions.html", "Transactions"],
+        ["notifications.html", "Notifications"],
+        ["support.html", "Live chat support"],
+        ["referrals.html", "Refer & earn"],
+        ["profile.html", "Profile"]
+      ];
+      for (const [href, label] of links) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        if (href === activeSection) link.setAttribute("aria-current", "page");
+        nav.append(link);
+      }
+      const signout = document.createElement("button");
+      signout.type = "button";
+      signout.className = "nav-signout";
+      signout.dataset.signout = "";
+      signout.textContent = "Sign out";
+      nav.append(signout);
+
+      const closeMenu = () => {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+        toggle.textContent = "☰";
+      };
+      toggle.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const open = !nav.classList.contains("open");
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        toggle.textContent = open ? "×" : "☰";
+      });
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a, [data-signout]")) closeMenu();
+      });
+      document.addEventListener("click", (event) => {
+        if (!header.contains(event.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+      });
     }
-    nav.className = "app-nav";
-    nav.setAttribute("aria-label", "Main navigation");
-    nav.replaceChildren();
-
-    const activeSection = currentCustomerFile.startsWith("wallet") ? "wallet.html"
-      : currentCustomerFile.startsWith("transaction") ? "transactions.html"
-      : currentCustomerFile === "dashboard.html" ? "dashboard.html"
-      : currentCustomerFile === "numbers.html" ? "numbers.html"
-      : currentCustomerFile === "inbox.html" ? "inbox.html"
-      : currentCustomerFile === "profile.html" ? "profile.html" : "";
-
-    const links = [
-      ["dashboard.html", "Dashboard"],
-      ["numbers.html", "Buy a number"],
-      ["inbox.html", "SMS inbox"],
-      ["wallet.html", "Wallet"],
-      ["wallet-history.html", "Wallet activity"],
-      ["transactions.html", "Transactions"],
-      ["notifications.html", "Notifications"],
-      ["support.html", "Live chat support"],
-      ["referrals.html", "Refer & earn"],
-      ["profile.html", "Profile"]
-    ];
-    for (const [href, label] of links) {
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = label;
-      if (href === activeSection) link.setAttribute("aria-current", "page");
-      nav.append(link);
-    }
-    const signout = document.createElement("button");
-    signout.type = "button";
-    signout.className = "nav-signout";
-    signout.dataset.signout = "";
-    signout.textContent = "Sign out";
-    nav.append(signout);
-
-    const closeMenu = () => {
-      nav.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Open menu");
-      toggle.textContent = "☰";
-    };
-    toggle.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const open = !nav.classList.contains("open");
-      nav.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-      toggle.textContent = open ? "×" : "☰";
-    });
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a, [data-signout]")) closeMenu();
-    });
-    document.addEventListener("click", (event) => {
-      if (!header.contains(event.target)) closeMenu();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
   }
 }
 
