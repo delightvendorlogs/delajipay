@@ -16,6 +16,7 @@ const showError = (message) => {
   if (node) { node.hidden = false; node.textContent = message; }
 };
 let allSmsOrders = [];
+let dashboardEndpointAvailable = false;
 
 let { data: { session }, error: sessionError } = await supabase.auth.getSession();
 if (session) {
@@ -59,7 +60,24 @@ async function loadOverview() {
   if (failures.length) showError("Some dashboard information could not be loaded. Check administrator access and database permissions, then refresh.");
   else { const node = $("#admin-error"); if (node) { node.hidden = true; node.textContent = ""; } }
 
-  allSmsOrders = smsOrders.data?.orders || [];
+  let orderResponse = smsOrders;
+  dashboardEndpointAvailable = !orderResponse.error && orderResponse.data?.success === true && Array.isArray(orderResponse.data.orders);
+  if (!dashboardEndpointAvailable) {
+    orderResponse = await supabase.functions.invoke("sparkle-sms-orders", { body: { action: "admin-orders" } });
+  }
+  if (orderResponse.error || orderResponse.data?.success === false) {
+    showError(orderResponse.data?.error || orderResponse.error?.message || "Could not load SMS order data.");
+    allSmsOrders = [];
+  } else {
+    allSmsOrders = Array.isArray(orderResponse.data?.orders) ? orderResponse.data.orders : [];
+  }
+  const note = $("#admin-data-note");
+  const orderLabel = $("#stat-orders-label");
+  if (note) {
+    note.hidden = dashboardEndpointAvailable;
+    note.textContent = dashboardEndpointAvailable ? "" : "Temporary data limit: the secure existing SMS Orders endpoint returns the latest 200 orders and does not include provider-cost fields. Full date-range sales and profit reporting will be available after the new dashboard endpoint is deployed to Supabase.";
+  }
+  if (orderLabel) orderLabel.textContent = dashboardEndpointAvailable ? "Total number orders" : "Orders loaded · latest 200";
   setText("#stat-customers", profiles.count == null ? "—" : profiles.count.toLocaleString("en-NG"));
   renderBusinessMetrics();
 
@@ -154,8 +172,8 @@ function renderBusinessMetrics() {
   setText("#stat-sales", money(salesKobo));
   setText("#stat-orders", rows.length.toLocaleString("en-NG"));
   setText("#stat-aov", completed.length ? money(salesKobo / completed.length) : money(0));
-  setText("#stat-profit", withCost.length ? money(profitKobo) : "—");
-  setText("#stat-missing-cost", missingCost.toLocaleString("en-NG"));
+  setText("#stat-profit", dashboardEndpointAvailable ? (withCost.length ? money(profitKobo) : "—") : "Pending deploy");
+  setText("#stat-missing-cost", dashboardEndpointAvailable ? missingCost.toLocaleString("en-NG") : "—");
   setText("#stat-pending", pending.length.toLocaleString("en-NG"));
 }
 
