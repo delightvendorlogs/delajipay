@@ -511,6 +511,12 @@ Deno.serve(async(req:Request)=>{
   try{
     const user=await getUser(req),body=await req.json().catch(()=>({})),action=str(body?.action).toLowerCase();
     if(action==="admin-board-get"||action==="admin-board-save"||action==="admin-pools")return await adminBoardAction(action,body,user);
+    if(action==="admin-dashboard"){
+      if(!(await hasAdminAccess(user)))return json({success:false,error:"Administrator access is required."},403);
+      const {data,error}=await admin.from("sparkle_sms_orders").select("id,customer_price_kobo,provider_cost_kobo,status,created_at,country_name,service_name,phone_number").order("created_at",{ascending:false}).limit(5000);
+      if(error)throw new Error("Unable to load dashboard SMS orders.");
+      return json({success:true,orders:data||[]});
+    }
     if(action==="admin-orders"){
       if(!(await hasAdminAccess(user)))return json({success:false,error:"Administrator access is required."},403);
       const {data,error}=await admin.from("sparkle_sms_orders").select("id,user_id,provider_key,country_iso,country_name,service_name,service_icon,provider_order_id,phone_number,customer_price_kobo,status,otp_code,sms_text,created_at").order("created_at",{ascending:false}).limit(200);
