@@ -2,9 +2,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 import { askConfirm, showNotice } from "./dialog.js";
 const supabase=createClient("https://fgkkzxfaxgkkcbkwbamx.supabase.co","sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:sessionStorage.getItem("bjverify-admin-impersonation")==="1"?"bjverify-admin-impersonation-auth-token":undefined}});
 const menu=document.querySelector(".app-mobile-menu"),nav=document.querySelector(".app-nav"),dashboardMenu=document.querySelector("#dashboardMenu"),menuClose=document.querySelector("#dashboardMenuClose");
-const closeDashboardMenu=()=>{dashboardMenu?.classList.remove("show");dashboardMenu?.setAttribute("aria-hidden","true");menu?.setAttribute("aria-expanded","false");};
+const closeDashboardMenu=()=>{dashboardMenu?.classList.remove("show");dashboardMenu?.setAttribute("aria-hidden","true");document.querySelector(".app-mobile-menu")?.setAttribute("aria-expanded","false");};
 if(dashboardMenu){
- menu?.addEventListener("click",()=>{const open=dashboardMenu.classList.toggle("show");dashboardMenu.setAttribute("aria-hidden",String(!open));menu.setAttribute("aria-expanded",String(open));});
+ // Delegated click survives auth.js replacing the header button during header normalization.
+ document.addEventListener("click",event=>{
+  const button=event.target.closest(".app-mobile-menu");
+  if(!button)return;
+  const open=!dashboardMenu.classList.contains("show");
+  dashboardMenu.classList.toggle("show",open);
+  dashboardMenu.setAttribute("aria-hidden",String(!open));
+  button.setAttribute("aria-expanded",String(open));
+ });
  menuClose?.addEventListener("click",closeDashboardMenu);
  dashboardMenu.addEventListener("click",event=>{if(event.target===dashboardMenu)closeDashboardMenu();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeDashboardMenu();});
