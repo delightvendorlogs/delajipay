@@ -46,7 +46,9 @@ async function loadOverview() {
     if (error || !data?.success) throw new Error(data?.error || error?.message || "Could not load live dashboard data.");
     allSmsOrders = Array.isArray(data.orders) ? data.orders : [];
     dashboardEndpointAvailable = true;
-    const metrics = data.metrics || {};\n    const { count: profileCount, error: profileCountError } = await supabase.from("profiles").select("id", { count: "exact", head: true });\n    const registeredUserCount = profileCountError ? Number(metrics.total_customers ?? data.customers_count ?? 0) : Number(profileCount ?? 0);
+    const metrics = data.metrics || {};
+    const { data: activityUsers, error: activityUsersError } = await supabase.rpc("admin_customer_activity");
+    const registeredUserCount = !activityUsersError && Array.isArray(activityUsers) ? activityUsers.length : Number(metrics.total_customers ?? data.customers_count ?? 0);
     const fmt = value => Number(value || 0).toLocaleString("en-NG");
     setText("#stat-customers", fmt(registeredUserCount));
     setText("#stat-customer-total", fmt(registeredUserCount));
