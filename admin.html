@@ -119,45 +119,52 @@ body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tex
 </section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div><div class="admin-data-note" id="admin-data-note" hidden></div>
 <section class="admin-panel admin-overview-tools" id="salesOverviewPanel" style="margin-bottom:16px">
-<div class="admin-panel-head"><div><h2>Total sales</h2><p class="admin-panel-note">Filter sales by date, status and service.</p></div><button class="admin-button primary" id="admin-refresh-sales" type="button">Refresh</button></div>
-<div class="admin-period-tools">
-<div><label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select></div>
-<div><label for="admin-status">Status</label><select id="admin-status"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="all">All statuses</option></select></div>
-<div><label for="admin-service">Service</label><select id="admin-service"><option value="all" selected>All services</option></select></div>
-<div id="admin-custom-dates" hidden><label>Custom date range</label><input id="admin-start-date" type="date"><input id="admin-end-date" type="date"></div>
-</div>
-<div class="admin-stat-grid" style="margin-top:14px;margin-bottom:0">
-<article class="admin-stat"><small>Sales value</small><strong id="stat-sales">—</strong></article>
-<article class="admin-stat"><small id="stat-orders-label">Completed orders</small><strong id="stat-orders">—</strong></article>
-<article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
-<article class="admin-stat"><small>Total profit</small><strong id="stat-profit">—</strong></article>
-</div>
-<p class="admin-panel-note" id="sales-overview-note" style="margin-top:10px">Sales and profit are calculated from completed virtual-number orders and saved provider costs.</p>
+  <div class="admin-panel-head">
+    <div><h2>Total sales</h2><p class="admin-panel-note">Filter sales by date, status and service.</p></div>
+    <button class="admin-button primary" id="admin-refresh-sales" type="button">Refresh</button>
+  </div>
+  <div class="admin-period-tools">
+    <div><label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select></div>
+    <div><label for="admin-status">Status</label><select id="admin-status"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="all">All statuses</option></select></div>
+    <div><label for="admin-service">Service</label><select id="admin-service"><option value="all" selected>All services</option></select></div>
+    <div id="admin-custom-dates" hidden><label>Custom date range</label><input id="admin-start-date" type="date"><input id="admin-end-date" type="date"></div>
+  </div>
+  <div class="admin-stat-grid" style="margin-top:14px;margin-bottom:0">
+    <article class="admin-stat"><small>Sales value</small><strong id="stat-sales">—</strong></article>
+    <article class="admin-stat"><small id="stat-orders-label">Completed orders</small><strong id="stat-orders">—</strong></article>
+    <article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
+    <article class="admin-stat"><small>Total profit</small><strong id="stat-profit">—</strong></article>
+  </div>
+  <p class="admin-panel-note" id="sales-overview-note" style="margin-top:10px">Sales and profit are calculated from completed virtual-number orders and saved provider costs.</p>
 </section>
-<section class="admin-panel" style="margin-bottom:18px"><div class="admin-panel-head"><h2>All-time activity</h2></div><div class="admin-stat-grid" style="margin-bottom:0"><p>Lifetime deposits and virtual-number sales.</p></div></section>
-<section class="admin-stat-grid" aria-label="All-time activity">
-<article class="admin-stat"><small>Total deposits</small><strong id="stat-deposits">—</strong><span class="admin-stat-sub" id="stat-deposit-count">— verified deposits</span></article>
-<article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong><span class="admin-stat-sub" id="stat-all-orders">— completed orders</span></article>
+
+<section class="admin-panel" style="margin-bottom:18px">
+  <div class="admin-panel-head"><h2>All-time activity</h2><span class="admin-panel-note">Lifetime deposits and virtual-number sales.</span></div>
+  <div class="admin-stat-grid" style="margin-bottom:0">
+    <article class="admin-stat"><small>Total deposits</small><strong id="stat-deposits">—</strong><span class="admin-stat-sub" id="stat-deposit-count">— verified deposits</span></article>
+    <article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong><span class="admin-stat-sub" id="stat-all-orders">— completed orders</span></article>
+  </div>
 </section>
-</div></section>
-<section class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></section><p>Customer account overview.</p></div></section>
+
+<section class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></section>
 <section class="admin-stat-grid" aria-label="Customer overview">
-<article class="admin-stat"><small>Total customers</small><strong id="stat-customer-total">—</strong></article>
-<article class="admin-stat"><small>Verified customers</small><strong id="stat-verified">—</strong></article>
-<article class="admin-stat"><small>Unverified customers</small><strong id="stat-unverified">—</strong></article>
-<article class="admin-stat"><small>Customers with deposits</small><strong id="stat-with-deposits">—</strong></article>
-<article class="admin-stat"><small>Customers without deposits</small><strong id="stat-without-deposits">—</strong></article>
+  <article class="admin-stat"><small>Total customers</small><strong id="stat-customer-total">—</strong></article>
+  <article class="admin-stat"><small>Verified customers</small><strong id="stat-verified">—</strong></article>
+  <article class="admin-stat"><small>Unverified customers</small><strong id="stat-unverified">—</strong></article>
+  <article class="admin-stat"><small>Customers with deposits</small><strong id="stat-with-deposits">—</strong></article>
+  <article class="admin-stat"><small>Customers without deposits</small><strong id="stat-without-deposits">—</strong></article>
 </section>
-<section class="admin-section-heading"><div><h2>Platform totals</h2><p>Current all-time platform overview.</p></div></section><p>Current all-time platform overview.</p></div></section>
+
+<section class="admin-section-heading"><div><h2>Platform totals</h2><p>Current all-time platform overview.</p></div></section>
 <section class="admin-stat-grid" aria-label="Platform totals">
-<article class="admin-stat"><small>Total users</small><strong id="stat-users">—</strong></article>
-<article class="admin-stat"><small>Total wallet balance</small><strong id="stat-wallet-balance">—</strong></article>
-<article class="admin-stat"><small>Total orders</small><strong id="stat-total-orders">—</strong></article>
-<article class="admin-stat"><small>Total transactions</small><strong id="stat-transactions">—</strong></article>
+  <article class="admin-stat"><small>Total users</small><strong id="stat-users">—</strong></article>
+  <article class="admin-stat"><small>Total wallet balance</small><strong id="stat-wallet-balance">—</strong></article>
+  <article class="admin-stat"><small>Total orders</small><strong id="stat-total-orders">—</strong></article>
+  <article class="admin-stat"><small>Total transactions</small><strong id="stat-transactions">—</strong></article>
 </section>
+
 <section class="admin-section-heading"><div><h2>Admin Overview</h2><p>Platform management at a glance.</p></div></section>
 <section class="admin-panel"><p class="admin-panel-note">Use the administrator menu to manage customers, wallets, SMS orders, SMS board settings, providers, pricing, platform settings, support and notifications.</p></section>
-
 
 </main>
 <footer class="admin-footer">BojexSim administration · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
