@@ -53,6 +53,54 @@
 .admin-period-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.admin-period-tools label{font-size:11px;font-weight:800;color:#58748e}.admin-period-tools select,.admin-period-tools input{min-height:39px;padding:8px 10px;border:1px solid #cbdff0;border-radius:9px;background:#fff;color:#173b5c;font:700 11px Inter,system-ui}.admin-period-tools #admin-custom-dates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.admin-period-tools #admin-custom-dates[hidden]{display:none}.admin-period-tools #admin-custom-dates span{font-size:10px;color:#71869c}
 @media(max-width:760px){.admin-overview-tools{align-items:flex-start;flex-direction:column}.admin-period-tools{justify-content:flex-start}.admin-shell{padding:20px 14px 42px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-dashboard-grid{grid-template-columns:1fr}.admin-stat{padding:14px}.admin-welcome{padding:18px}.admin-welcome-mark{width:48px;height:48px;flex-basis:48px}}
 @media(max-width:390px){.admin-stat-grid{grid-template-columns:1fr 1fr}.admin-stat small{font-size:10px}.admin-stat strong{font-size:19px}.admin-heading h1{font-size:26px}}
+
+/* GustoDigits dashboard visual system — adapted for BojexSim */
+:root{--blue:#1677ff;--blue-dark:#075bd6;--blue-light:#eef6ff;--bg:#f5f8fc;--white:#fff;--text:#172033;--muted:#718096;--border:#e5eaf1;--shadow:0 6px 24px rgba(22,119,255,.07)}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+.admin-shell{width:min(100%,1600px);max-width:1600px;padding:20px 22px 50px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 3px 14px rgba(22,119,255,.04)}
+.brand{font-size:20px;font-weight:900;color:#172033;text-decoration:none}.brand span:last-child{color:var(--blue)}
+.admin-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
+.admin-heading h1{font-size:23px;letter-spacing:-.4px;color:var(--text)}
+.admin-eyebrow{color:var(--blue);font-size:11px;letter-spacing:.7px}
+.admin-identity{font-size:12px;color:var(--muted)}
+.admin-button{min-height:40px;border:0;border-radius:9px;background:#e8f1ff;color:#145dcc;padding:0 15px;font-weight:800}
+.admin-button.primary{background:var(--blue);color:#fff}
+.admin-welcome{position:relative;overflow:hidden;display:block;margin:0 0 18px;padding:24px 26px;border:0;border-radius:18px;background:linear-gradient(135deg,#1677ff 0%,#075bd6 100%);color:#fff;box-shadow:0 10px 30px rgba(22,119,255,.18)}
+.admin-welcome:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-85px;background:rgba(255,255,255,.08)}
+.admin-welcome-copy{position:relative;z-index:2;max-width:760px}
+.admin-welcome h2{font-size:25px;line-height:1.2;color:#fff;margin:0 0 8px;font-weight:900}
+.admin-welcome p{font-size:13px;line-height:1.65;color:rgba(255,255,255,.92);max-width:680px}
+.admin-welcome-mark{display:none}
+.admin-welcome-copy:after{content:"☰  Use the menu to select what you want to manage.";display:inline-flex;margin-top:14px;padding:8px 11px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.13);font-size:11px;font-weight:700;color:#fff}
+.admin-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px}
+.admin-section-heading h2{font-size:15px;font-weight:900;color:var(--text)}
+.admin-section-heading p{font-size:12px;color:var(--muted)}
+.admin-overview-tools{background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px 17px;margin:0 0 12px;box-shadow:var(--shadow)}
+.admin-period-tools{display:grid;grid-template-columns:repeat(4,minmax(115px,1fr));gap:8px;align-items:end;flex:1;max-width:760px}
+.admin-period-tools label{display:block;font-size:11px;font-weight:800;color:#566174}
+.admin-period-tools select,.admin-period-tools input{width:100%;height:41px;border:1px solid var(--border);border-radius:8px;padding:0 10px;background:#fff;color:var(--text);font-size:12px;font-weight:600}
+.admin-period-tools #admin-custom-dates{grid-column:1/-1}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.admin-stat{background:#fff;border:1px solid var(--border);border-radius:13px;padding:15px 16px;box-shadow:var(--shadow)}
+.admin-stat:before{display:none}
+.admin-stat small{font-size:11px;color:var(--muted);font-weight:700}
+.admin-stat strong{font-size:21px;letter-spacing:0;color:var(--text);margin-top:5px}
+.admin-stat-sub{font-size:10px;color:var(--muted)}
+.admin-panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:17px;box-shadow:var(--shadow)}
+.admin-panel-note{font-size:12px;color:#64748b;line-height:1.7;margin:0}
+.admin-data-note{background:#eff6ff;border-color:#dbeafe;color:#1d4ed8}
+.admin-alert{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.admin-nav-menu{position:relative;margin-left:auto}
+.admin-nav-menu>summary{list-style:none;cursor:pointer;border:1px solid #dbeafe;background:#e8f1ff;color:#145dcc;border-radius:9px;padding:10px 14px;font-weight:800;font-size:12px}
+.admin-nav-menu>summary::-webkit-details-marker{display:none}
+.admin-nav-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:100;display:grid;gap:3px;width:min(270px,calc(100vw - 28px));max-height:70vh;overflow:auto;padding:8px;background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:0 14px 36px rgba(15,23,42,.16)}
+.admin-nav-menu-panel a{padding:11px 12px;border-radius:8px;color:#566174;text-decoration:none;font-size:12px;font-weight:700}
+.admin-nav-menu-panel a:hover,.admin-nav-menu-panel a[aria-current=page]{background:var(--blue-light);color:var(--blue)}
+.admin-footer{background:transparent;border-top:1px solid var(--border);color:var(--muted)}
+@media(max-width:900px){.admin-period-tools{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}.admin-overview-tools{align-items:stretch;flex-direction:column}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{padding:12px 14px}.admin-shell{padding:14px 12px 38px}.admin-heading{align-items:flex-start}.admin-heading h1{font-size:20px}.admin-welcome{padding:19px}.admin-welcome h2{font-size:20px}.admin-stat-grid{gap:9px}.admin-stat{padding:12px}.admin-stat strong{font-size:18px}.admin-period-tools{grid-template-columns:1fr 1fr}.admin-period-tools label{font-size:10px}}
+
 </style>
 </head>
 <body data-admin-only="true">
@@ -70,28 +118,29 @@
 <div class="admin-welcome-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z"/><path d="m13.5 20.3 4.3 4.2 8.7-9"/></svg></div>
 </section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div><div class="admin-data-note" id="admin-data-note" hidden></div>
-<section class="admin-section-heading admin-overview-tools">
-<div><h2>Total sales</h2><p>Filter sales by date, status and service.</p></div>
+<section class="admin-panel admin-overview-tools" id="salesOverviewPanel" style="margin-bottom:16px">
+<div class="admin-panel-head"><div><h2>Total sales</h2><p class="admin-panel-note">Filter sales by date, status and service.</p></div><button class="admin-button primary" id="admin-refresh-sales" type="button">Refresh</button></div>
 <div class="admin-period-tools">
-<label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last week</option><option value="last30">Last month</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select>
-<div id="admin-custom-dates" hidden><input id="admin-start-date" type="date" aria-label="Start date"><span>to</span><input id="admin-end-date" type="date" aria-label="End date"></div>
-<label for="admin-status">Status</label><select id="admin-status"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="all">All statuses</option></select>
-<label for="admin-service">Service</label><select id="admin-service"><option value="all" selected>All services</option></select>
+<div><label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select></div>
+<div><label for="admin-status">Status</label><select id="admin-status"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="all">All statuses</option></select></div>
+<div><label for="admin-service">Service</label><select id="admin-service"><option value="all" selected>All services</option></select></div>
+<div id="admin-custom-dates" hidden><label>Custom date range</label><input id="admin-start-date" type="date"><input id="admin-end-date" type="date"></div>
 </div>
-</section>
-<section class="admin-stat-grid" aria-label="Sales summary">
+<div class="admin-stat-grid" style="margin-top:14px;margin-bottom:0">
 <article class="admin-stat"><small>Sales value</small><strong id="stat-sales">—</strong></article>
 <article class="admin-stat"><small id="stat-orders-label">Completed orders</small><strong id="stat-orders">—</strong></article>
 <article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
 <article class="admin-stat"><small>Total profit</small><strong id="stat-profit">—</strong></article>
+</div>
+<p class="admin-panel-note" id="sales-overview-note" style="margin-top:10px">Sales and profit are calculated from completed virtual-number orders and saved provider costs.</p>
 </section>
-<p class="admin-panel-note" style="margin:10px 2px 0">Sales and profit are calculated from actual virtual-number orders and their saved provider costs in the selected date range.</p>
-<section class="admin-section-heading"><div><h2>All-time activity</h2><p>Lifetime deposits and virtual-number sales.</p></div></section>
+<section class="admin-panel" style="margin-bottom:18px"><div class="admin-panel-head"><h2>All-time activity</h2></div><div class="admin-stat-grid" style="margin-bottom:0"><p>Lifetime deposits and virtual-number sales.</p></div></section>
 <section class="admin-stat-grid" aria-label="All-time activity">
 <article class="admin-stat"><small>Total deposits</small><strong id="stat-deposits">—</strong><span class="admin-stat-sub" id="stat-deposit-count">— verified deposits</span></article>
 <article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong><span class="admin-stat-sub" id="stat-all-orders">— completed orders</span></article>
 </section>
-<section class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></section>
+</div></section>
+<section class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></section><p>Customer account overview.</p></div></section>
 <section class="admin-stat-grid" aria-label="Customer overview">
 <article class="admin-stat"><small>Total customers</small><strong id="stat-customer-total">—</strong></article>
 <article class="admin-stat"><small>Verified customers</small><strong id="stat-verified">—</strong></article>
@@ -99,7 +148,7 @@
 <article class="admin-stat"><small>Customers with deposits</small><strong id="stat-with-deposits">—</strong></article>
 <article class="admin-stat"><small>Customers without deposits</small><strong id="stat-without-deposits">—</strong></article>
 </section>
-<section class="admin-section-heading"><div><h2>Platform totals</h2><p>Current all-time platform overview.</p></div></section>
+<section class="admin-section-heading"><div><h2>Platform totals</h2><p>Current all-time platform overview.</p></div></section><p>Current all-time platform overview.</p></div></section>
 <section class="admin-stat-grid" aria-label="Platform totals">
 <article class="admin-stat"><small>Total users</small><strong id="stat-users">—</strong></article>
 <article class="admin-stat"><small>Total wallet balance</small><strong id="stat-wallet-balance">—</strong></article>
