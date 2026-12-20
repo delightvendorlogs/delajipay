@@ -389,3 +389,10 @@ body.dashboard-page #wallet-ledger .ledger-entry-link{display:flex;align-items:c
 body.dashboard-page #wallet-ledger .ledger-entry-main b{color:#172334!important;font-size:10px!important}
 body.dashboard-page #wallet-ledger .ledger-entry-main small{color:#718096!important;font-size:9px!important}
 body.dashboard-page #wallet-ledger .ledger-entry-link>strong{font-size:10px!important}
+
+body.dashboard-page .app-wrap{padding-bottom:94px!important}
+body.dashboard-page .dashboard-bottom-nav{position:fixed;left:50%;bottom:0;z-index:90;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,620px);min-height:66px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #e4edf5;background:rgba(255,255,255,.97);box-shadow:0 -5px 18px rgba(32,111,175,.06);backdrop-filter:blur(12px)}
+body.dashboard-page .dashboard-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7b8999;font-size:9px;font-weight:750}
+body.dashboard-page .dashboard-bottom-nav a[aria-current=page]{color:#2388e8}
+body.dashboard-page .dashboard-bottom-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.dashboard-page .dashboard-footer{padding-bottom:85px}
