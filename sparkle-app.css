@@ -684,3 +684,10 @@ body[data-admin-only] .chat-composer-bar textarea{background:transparent!importa
 body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border-color:#d8e8f6!important}
 body[data-admin-only] .admin-nav-menu-panel a{color:#254966!important}
 body[data-admin-only] .admin-nav-menu-panel a:hover{background:#edf6ff!important;color:#176db5!important}
+
+/* Shared palette tokens for all legacy customer templates. */
+body:not(.bjverify-site):not([data-admin-only]),body[data-admin-only]{
+ --ink:#173b5c!important;--muted:#71869c!important;--line:#d8e8f6!important;
+ --bg:#f2f8ff!important;--brand:#2788df!important;--brand2:#176db5!important;
+ --shadow:0 7px 22px rgba(31,100,158,.055)!important;
+}
