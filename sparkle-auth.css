@@ -69,3 +69,22 @@ body{background:#f2f8ff!important;color:#173b5c!important}
 .auth-form>label:not(.auth-consent){color:#173b5c!important}
 .auth-consent{color:#526f88!important}
 .auth-submit{background:#2788df!important;color:#fff!important}
+
+
+/* Welcome/redirect screen: remove the legacy dark glow treatment. */
+body.bjverify-app:has(.welcome-card){background:#f2f8ff!important;color:#173b5c!important}
+body.bjverify-app .welcome-card{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 18px 48px rgba(31,100,158,.09)!important;color:#173b5c!important}
+body.bjverify-app .welcome-card h1{color:#173b5c!important}
+body.bjverify-app .welcome-copy{color:#71869c!important}
+body.bjverify-app .welcome-mark{background:#e7f3ff!important;border:1px solid #b9d9f5!important;color:#2479bc!important;box-shadow:0 4px 14px rgba(31,100,158,.10)!important}
+body.bjverify-app .welcome-mark:before{display:none!important}
+body.bjverify-app .welcome-mark svg{stroke:#2479bc!important}
+body.bjverify-app .welcome-activity{background:#edf6ff!important;border:1px solid #d8e8f6!important}
+body.bjverify-app .welcome-activity-label{color:#71869c!important}
+body.bjverify-app .welcome-activity-item{color:#173b5c!important}
+body.bjverify-app .welcome-activity-icon{background:#dceeff!important;color:#2479bc!important}
+body.bjverify-app .welcome-progress-track{background:#dceaf6!important;box-shadow:none!important}
+body.bjverify-app .welcome-progress-fill{background:#2788df!important;box-shadow:none!important}
+body.bjverify-app .welcome-progress-meta{color:#71869c!important}
+body.bjverify-app .welcome-status{color:#176db5!important}
+body.bjverify-app .welcome-status:after{background:#2788df!important;box-shadow:none!important}
