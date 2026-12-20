@@ -188,7 +188,7 @@ async function countries(engine = "1") {
   const usa = { code: "US", name: "United States", flag: "🇺🇸", available: true, aliases: ["USA", "US"] };
   const deduped = new Map<string, any>(); for (const country of international) deduped.set(country.code, country);
   const list = [usa, ...Array.from(deduped.values()).sort((a,b)=>a.name.localeCompare(b.name))];
-  console.log("BJVERIFY country catalogue loaded:", { count:list.length, international:deduped.size, warnings });
+  console.log("BojexSim country catalogue loaded:", { count:list.length, international:deduped.size, warnings });
   return { success: true, countries: list, warnings };
 }
 async function services(country: string, mode: string, includeProviderCode = false, engine = "1", countryId = "") {
@@ -261,7 +261,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ success:false,error:"Use the countries or services action." },400);
   } catch (error) {
-    console.error("BJVERIFY catalogue request failed:", error instanceof Error ? error.message : String(error));
+    console.error("BojexSim catalogue request failed:", error instanceof Error ? error.message : String(error));
     const raw = error instanceof Error ? error.message : "Unexpected server error.";
     const message = /virtualsms|fetchsms|textverified|provider|api key|credential|http \\d{3}/i.test(raw) ? "The catalogue is temporarily unavailable. Please try again." : raw;
     return json({ success:false,error:message },400);
