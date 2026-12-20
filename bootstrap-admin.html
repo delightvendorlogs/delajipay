@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>DelajiPay · Secure Admin Setup</title>
+  <title>BojexSim · Secure Admin Setup</title>
   <style>
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f7fb;color:#172033;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
     main{width:min(100%,480px);padding:28px;border:1px solid #e2e8f0;border-radius:20px;background:#fff;box-shadow:0 18px 55px #10213b12}
@@ -39,7 +39,7 @@
   };
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) {
-    say("Please sign in to DelajiPay with the account shown above, then return to this page.", "error");
+    say("Please sign in to BojexSim with the account shown above, then return to this page.", "error");
   } else if (user.email?.toLowerCase() !== "delightvendorlogs@gmail.com" ||
              user.id !== "bb0f3569-9504-4cdc-9c67-000362ca9106") {
     say("You are signed in with a different account. Sign out and use delightvendorlogs@gmail.com.", "error");
