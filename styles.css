@@ -191,3 +191,62 @@ table{width:100%;border-collapse:collapse}th{font-size:11px;letter-spacing:.8px;
 /* The shared drawer replaces the old mobile bottom navigation only on small screens. */
 .customer-menu{display:none}
 @media(max-width:650px){.customer-menu{display:block!important}}
+
+
+/* BojexSim final shared customer palette: light blue, white and success green */
+:root{
+ --ink:#173b5c;--muted:#71869c;--line:#d8e8f6;--bg:#f2f8ff;
+ --brand:#2788df;--brand2:#176db5;--navy:#176db5;
+ --shadow:0 12px 32px rgba(31,100,158,.09)
+}
+body{background:#f2f8ff;color:#173b5c}
+.site-header,.topbar,.app-footer{background:#fff;border-color:#dceaf6}
+.brand,.topbar .brand{color:#173b5c}
+.brand span,.brand .brand-word span{color:#2788df}
+.app-nav a{color:#315a7b}
+.app-nav a:hover,.app-nav a[aria-current=page]{background:#e8f4ff;color:#176db5}
+.panel,.tile,.auth-panel,.receipt-panel,.support-card,.referral-stat,.referral-item{
+ background:#fff;border:1px solid #dceaf6;box-shadow:0 8px 24px rgba(31,100,158,.07)
+}
+.panel h1,.panel h2,.panel h3,.tile h2,.tile h3{color:#173b5c}
+.wallet{
+ background:linear-gradient(125deg,#dcefff 0%,#c5e3ff 58%,#e9f5ff 100%)!important;
+ color:#173b5c!important;border:1px solid #b9d9f5!important;
+ border-left:5px solid #2788df!important;border-radius:18px!important;
+ box-shadow:0 12px 28px rgba(39,136,223,.13)!important
+}
+.wallet h2,.wallet strong,.wallet b{color:#174c78!important}
+.wallet small,.wallet-head span{color:#557a99!important}
+.wallet-head a{color:#176db5!important}
+.wallet-actions a{background:#2788df!important;color:#fff!important;border-radius:10px!important}
+.wallet-actions a:hover{background:#176db5!important}
+.wallet-actions a.secondary{background:#eaf5ff!important;color:#176db5!important;border:1px solid #bcdcf5!important}
+.order-row,.recent-activity-row,.ledger-list>*,.transaction-row,.transaction-item,.activity-row{
+ background:#fff!important;border:1px solid #d7e7f5!important;border-radius:13px!important;
+ color:#173b5c!important;box-shadow:0 5px 16px rgba(31,100,158,.055)
+}
+.order-row strong,.order-row b,.recent-activity-row strong,.transaction-row strong,.transaction-item strong{color:#173b5c!important}
+.order-row small,.recent-activity-row small,.transaction-row small,.transaction-item small{color:#71869c!important}
+.order-row:hover,.recent-activity-row:hover,.transaction-row:hover,.transaction-item:hover{background:#f7fbff!important;border-color:#b9d9f5!important}
+.amount-in,.amount-in strong,.transaction-credit{color:#16834b!important;font-weight:800}
+.amount-out,.transaction-debit{color:#2879bd!important;font-weight:800}
+.chip,.status-pill{background:#eaf4fd!important;color:#286b9e!important;border:1px solid #d3e6f6}
+.status-pill.success,.chip.success,.status-pill.completed,.chip.completed,.status-pill.received,.chip.received{
+ background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important
+}
+.status-pill.pending,.chip.pending,.status-pill.waiting,.chip.waiting{background:#fff6df!important;color:#866319!important;border-color:#f1dfad!important}
+.status-pill.failed,.chip.failed,.status-pill.cancelled,.chip.cancelled,.status-pill.expired,.chip.expired{background:#fff0f1!important;color:#ad3c4d!important;border-color:#f1cbd1!important}
+.btn,.btn-primary,.primary-button,.auth-panel button[type=submit],.support-form button{
+ background:#2788df!important;color:#fff!important;border-color:#2788df!important
+}
+.btn:hover,.btn-primary:hover,.primary-button:hover,.support-form button:hover{background:#176db5!important}
+.btn-ghost,.secondary-button{background:#edf6ff!important;color:#216da9!important;border:1px solid #c8e0f4!important}
+input,select,textarea{background:#fff;color:#173b5c;border-color:#d1e3f2}
+input:focus,select:focus,textarea:focus{border-color:#66afe5!important;box-shadow:0 0 0 4px #2788df20!important}
+.empty{background:#f6faff!important;border-color:#cfe2f3!important;color:#71869c!important}
+table th{background:#eaf4fd;color:#286b9e;border-color:#d7e7f5}
+table td{color:#31536f;border-color:#e2edf6}
+tbody tr:hover{background:#f4f9ff}
+.chat-message{background:#edf5fc;color:#254966}
+.chat-message.mine{background:#dff0ff;color:#174d77}
+.support-ticket.active{border-color:#83bce8;background:#eaf5ff}
