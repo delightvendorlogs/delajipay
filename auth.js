@@ -47,7 +47,7 @@ if (window.location.pathname.endsWith("/welcome.html")) {
   const params = new URLSearchParams(window.location.search);
   const isNew = params.get("mode") === "new";
   const rawName = user?.user_metadata?.full_name?.trim() || "";
-  const name = rawName && !/^bj\s*verify$/i.test(rawName) ? rawName : "";
+  const name = rawName && !/^(?:bj\s*verify|bojex\s*sim)$/i.test(rawName) ? rawName : "";
   const title = document.querySelector("[data-welcome-title]");
   const copy = document.querySelector("[data-welcome-copy]");
   const status = document.querySelector("[data-welcome-status]");
