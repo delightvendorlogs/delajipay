@@ -365,7 +365,7 @@ if (!onAuthPage && !isAdminPage) {
       const mark = document.createElement("span");
       mark.className = "app-brand-mark";
       mark.setAttribute("aria-hidden", "true");
-      mark.innerHTML = '<svg viewBox="0 0 40 40"><rect x="10.5" y="3.5" width="19" height="33" rx="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8h9M17 31.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m15.5 20.5 3.5 3.5 6.5-7" fill="none" stroke="#b9f5ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      mark.innerHTML = '<svg viewBox="0 0 40 40" fill="none"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m13.5 20.3 4.3 4.2 8.7-9" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const word = document.createElement("span");
       word.className = "app-brand-word";
       word.textContent = "BojexSim";
@@ -487,6 +487,7 @@ const dateNG = (value) => new Date(value).toLocaleString("en-NG", {
   dateStyle: "medium", timeStyle: "short"
 });
 const safeText = (value, fallback = "—") => value == null || value === "" ? fallback : String(value);
+const customerTransactionTitle = (value, fallback = "Wallet transaction") => { const raw = safeText(value, fallback).trim(); if (/sparkle\s*sms/i.test(raw)) { if (/refund|reversal/i.test(raw)) return "Number order refund"; if (/virtual/i.test(raw)) return "Virtual number activity"; return "Virtual number transaction"; } return raw.replace(/\bdelajipay\b/ig, "BojexSim").replace(/\bbj\s*verify\b/ig, "BojexSim"); };
 
 async function loadTransactions() {
   const list = document.querySelector("[data-transactions-list]");
@@ -507,7 +508,7 @@ async function loadTransactions() {
   for(const row of ledger){
     const reversal=row.entry_type==="reversal",original=reversal?ledgerById.get(row.related_entry_id):null;
     const direction=reversal?(original?.entry_type==="debit"?"credit":"debit"):row.entry_type;
-    combined.push({id:row.id,kind:row.entry_type,direction,title:row.description||(row.entry_type==="credit"?"Wallet funding":row.entry_type==="debit"?"Wallet payment":"Wallet adjustment"),detail:row.reference||"Wallet ledger entry",reference:row.reference||"",status:row.status,amount_kobo:row.amount_kobo,created_at:row.created_at,url:"transaction-details.html?id="+encodeURIComponent(row.id)});
+    combined.push({id:row.id,kind:row.entry_type,direction,title:customerTransactionTitle(row.description,row.entry_type==="credit"?"Wallet funding":row.entry_type==="debit"?"Wallet payment":"Wallet adjustment"),detail:row.reference||"Wallet ledger entry",reference:row.reference||"",status:row.status,amount_kobo:row.amount_kobo,created_at:row.created_at,url:"transaction-details.html?id="+encodeURIComponent(row.id)});
   }
   for(const row of fundingResult.data||[]){
     if((row.credited_ledger_id&&ledgerIds.has(row.credited_ledger_id))||["success","successful"].includes(String(row.status||"").toLowerCase()))continue;
@@ -566,7 +567,7 @@ async function loadTransactionDetails() {
   }
   panel.remove();
   const values = {
-    "detail-description": row.description || "Wallet transaction",
+    "detail-description": customerTransactionTitle(row.description, "Wallet transaction"),
     "detail-reference": row.reference,
     "detail-type": String(row.entry_type || "—").replace(/^./, c => c.toUpperCase()),
     "detail-status": row.status,
@@ -732,7 +733,7 @@ async function loadRecentActivity() {
     link.className = "recent-activity-row";
     link.href = "transaction-details.html?id=" + encodeURIComponent(row.id);
     const title = document.createElement("strong");
-    title.textContent = row.description || (row.entry_type === "credit" ? "Wallet funding" : "Wallet payment");
+    title.textContent = customerTransactionTitle(row.description, row.entry_type === "credit" ? "Wallet funding" : "Wallet payment");
     const meta = document.createElement("small");
     meta.textContent = dateNG(row.created_at);
     const amount = document.createElement("b");
