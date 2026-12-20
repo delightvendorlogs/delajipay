@@ -1,1 +1,68 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091326"><title>Dashboard · BJVERIFY</title><link rel="stylesheet" href="sparkle-app.css?v=customer-header-menu-v3-20261128"></head><body class="bjverify-app"><header class="app-header"><a class="app-brand" href="index.html"><span class="app-brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10.5" y="3.5" width="19" height="33" rx="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8h9M17 31.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m15.5 20.5 3.5 3.5 6.5-7" fill="none" stroke="#b9f5ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="app-brand-word">BJVERIFY</span></a><button class="app-mobile-menu" aria-label="Open menu" aria-expanded="false">☰</button><nav class="app-nav"><a href="dashboard.html" aria-current="page">Dashboard</a><a href="numbers.html">Buy a number</a><a href="inbox.html">SMS inbox</a><a href="wallet.html">Wallet</a><a href="transactions.html">Activity</a><a href="profile.html">Profile</a><button class="nav-signout" type="button" data-signout>Sign out</button></nav></header><main class="app-wrap"><div class="app-welcome"><div><div class="app-eyebrow">YOUR BJVERIFY WORKSPACE</div><h1 data-welcome-heading>Welcome back.</h1><p class="app-subtitle">Your virtual numbers and incoming messages, all in one place.</p></div><a class="app-button" href="numbers.html">Explore numbers <span>→</span></a></div><section class="app-wallet"><div class="app-wallet-label">Available wallet balance</div><strong data-wallet-balance>Loading…</strong><div class="app-wallet-actions"><a href="wallet-fund.html">＋ Add funds</a><a class="secondary" href="wallet.html">Wallet details</a></div></section><section class="app-panel number-entry-panel"><h2>Choose where to search</h2><p class="app-panel-intro">Pick a number catalogue to get started.</p><div class="number-entry-grid"><a class="number-entry-card" href="numbers.html?tab=usa"><span class="number-entry-flag">🇺🇸</span><span><strong>USA</strong><small>Browse United States numbers</small></span><span class="number-entry-arrow">→</span></a><a class="number-entry-card" href="numbers.html?tab=all"><span class="number-entry-flag">🌍</span><span><strong>All Countries</strong><small>Search destinations worldwide</small></span><span class="number-entry-arrow">→</span></a></div></section><section class="app-panel"><h2>Quick access</h2><p class="app-panel-intro">Your most-used account areas.</p><div class="app-grid"><a class="app-service-card" href="numbers.html"><span class="app-service-icon">▣</span><strong>Buy a number</strong><small>Browse supported countries and services</small></a><a class="app-service-card" href="inbox.html"><span class="app-service-icon">✉</span><strong>SMS inbox</strong><small>View incoming messages and codes</small></a><a class="app-service-card" href="transactions.html"><span class="app-service-icon">↗</span><strong>Activity</strong><small>Track wallet and number orders</small></a><a class="app-service-card" href="referrals.html"><span class="app-service-icon">✧</span><strong>Refer & earn</strong><small>Invite friends and track rewards</small></a></div></section><section class="app-panel activity-panel"><div class="activity-heading"><div><h2>Recent number activity</h2><p class="app-panel-intro">Your latest virtual number orders at a glance.</p></div><a href="inbox.html" class="activity-view-link">View all orders <span>→</span></a></div><div id="dashboard-sms-orders" class="activity-feed"><div class="app-empty">Loading your number activity…</div></div></section><section class="app-panel activity-panel"><div class="activity-heading"><div><h2>Recent wallet activity</h2><p class="app-panel-intro">Your latest wallet credits, purchases and reversals.</p></div><a href="transactions.html" class="activity-view-link">View history <span>→</span></a></div><div data-recent-transactions class="recent-activity"><div class="app-empty">Loading recent activity…</div></div></section></main><footer class="app-footer"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a><span>© 2026 BJVERIFY</span></footer><script type="module" src="auth.js?v=customer-session-v2-20261129"></script><script type="module" src="sparkle-app.js?v=international-numbers-cancel-v3-20261129"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f9fd">
+  <meta name="description" content="Manage your BojexSim virtual numbers, verification messages and wallet in one place.">
+  <title>Dashboard · BojexSim</title>
+  <link rel="stylesheet" href="sparkle-app.css?v=bojexsim-dashboard-v1">
+</head>
+<body class="bjverify-app dashboard-page">
+  <header class="app-header">
+    <a class="app-brand" href="dashboard.html" aria-label="BojexSim dashboard">
+      <span class="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" stroke="currentColor" stroke-width="2.2"/><path d="m13.5 20.3 4.3 4.2 8.7-9" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="app-brand-word">BojexSim</span>
+    </a>
+    <button class="app-mobile-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dashboardMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <main class="app-wrap dashboard-main">
+    <section class="app-welcome dashboard-welcome">
+      <div><div class="app-eyebrow">YOUR BOJEXSIM WORKSPACE</div><h1 data-welcome-heading>Welcome back.</h1><p class="app-subtitle">Your virtual numbers, verification messages and wallet — all in one place.</p></div>
+    </section>
+    <section class="app-wallet dashboard-wallet">
+      <div class="dashboard-wallet-top"><span class="app-wallet-label">TOTAL WALLET BALANCE</span><span class="dashboard-wallet-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5zM4 7h16M15 13h5"/></svg></span></div>
+      <strong data-wallet-balance>Loading…</strong>
+      <div class="dashboard-wallet-actions"><a href="wallet-fund.html" class="dashboard-fund-link">＋ Add funds</a><a href="wallet.html" class="dashboard-wallet-secondary">Wallet details</a></div>
+    </section>
+    <section class="dashboard-section dashboard-quick-access">
+      <div class="dashboard-section-heading"><h2>Quick Access</h2></div>
+      <div class="dashboard-quick-grid">
+        <a class="dashboard-quick-card" href="numbers.html"><span class="dashboard-quick-icon quick-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2" width="11" height="20" rx="2.4"/><path d="M10 5h4M10.5 18.5h3"/></svg></span><strong>Numbers</strong><small>Buy a virtual number</small></a>
+        <a class="dashboard-quick-card" href="inbox.html"><span class="dashboard-quick-icon quick-green" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6M8 16h4"/></svg></span><strong>SMS Inbox</strong><small>View verification codes</small></a>
+        <a class="dashboard-quick-card" href="transactions.html"><span class="dashboard-quick-icon quick-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14.5 3.5V8H19M8 12h8M8 16h5"/></svg></span><strong>Transactions</strong><small>Track wallet activity</small></a>
+        <a class="dashboard-quick-card" href="referrals.html"><span class="dashboard-quick-icon quick-purple" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M15 15a4.5 4.5 0 0 1 5.5 4"/></svg></span><strong>Refer & Earn</strong><small>Invite friends and earn</small></a>
+      </div>
+    </section>
+    <section class="dashboard-section dashboard-number-catalogues">
+      <div class="dashboard-section-heading"><div><h2>Get a Virtual Number</h2><p>Choose where you want to receive your verification code.</p></div></div>
+      <div class="dashboard-catalogue-grid">
+        <a class="dashboard-catalogue-card" href="numbers.html?tab=usa"><span class="dashboard-catalogue-flag" aria-hidden="true">🇺🇸</span><span class="dashboard-catalogue-copy"><strong>USA Numbers</strong><small>Browse United States numbers</small></span><span class="dashboard-catalogue-arrow" aria-hidden="true">→</span></a>
+        <a class="dashboard-catalogue-card" href="numbers.html?tab=all"><span class="dashboard-catalogue-flag" aria-hidden="true">🌍</span><span class="dashboard-catalogue-copy"><strong>All Countries</strong><small>Search destinations worldwide</small></span><span class="dashboard-catalogue-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="dashboard-section dashboard-activity-section">
+      <div class="dashboard-section-heading dashboard-activity-heading"><div><h2>Recent Number Activity</h2><p>Your latest virtual number orders.</p></div><a href="inbox.html" class="dashboard-view-link">View all →</a></div>
+      <div id="dashboard-sms-orders" class="dashboard-activity-list"><div class="app-empty">Loading your number activity…</div></div>
+    </section>
+    <section class="dashboard-section dashboard-activity-section">
+      <div class="dashboard-section-heading dashboard-activity-heading"><div><h2>Recent Wallet Activity</h2><p>Your latest wallet credits and purchases.</p></div><a href="transactions.html" class="dashboard-view-link">View history →</a></div>
+      <div data-recent-transactions class="dashboard-activity-list"><div class="app-empty">Loading recent activity…</div></div>
+    </section>
+  </main>
+  <footer class="app-footer dashboard-footer"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a><span>© 2026 BojexSim</span></footer>
+  <div class="dashboard-menu-overlay" id="dashboardMenu" aria-hidden="true">
+    <aside class="dashboard-side-menu" role="dialog" aria-modal="true" aria-label="Dashboard navigation">
+      <div class="dashboard-menu-head"><span>BojexSim</span><button type="button" class="dashboard-menu-close" id="dashboardMenuClose" aria-label="Close menu">×</button></div>
+      <div class="dashboard-menu-user"><strong id="dashboardMenuName">Customer</strong><small id="dashboardMenuEmail">—</small></div>
+      <nav class="dashboard-menu-links" aria-label="Account navigation">
+        <a href="dashboard.html"><span>⌂</span>Dashboard</a><a href="numbers.html"><span>▣</span>Buy a number</a><a href="inbox.html"><span>✉</span>SMS inbox</a><a href="wallet.html"><span>▱</span>Wallet</a><a href="transactions.html"><span>▤</span>Transactions</a><a href="profile.html"><span>◉</span>Profile</a><a href="referrals.html"><span>♧</span>Refer & earn</a><a href="support.html"><span>◌</span>Support</a>
+        <div class="dashboard-menu-divider" id="dashboardAdminDivider" hidden></div><a href="admin.html" id="dashboardAdminLink" hidden><span>▦</span>Admin Dashboard</a>
+      </nav>
+      <button type="button" class="dashboard-menu-signout" data-signout><span>↪</span>Sign out</button>
+    </aside>
+  </div>
+  <script type="module" src="auth.js?v=bojexsim-brand-v1"></script>
+  <script type="module" src="sparkle-app.js?v=bojexsim-dashboard-v1"></script>
+</body>
+</html>
