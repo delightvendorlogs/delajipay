@@ -39,13 +39,13 @@
 </head>
 <body data-admin-only="true">
 <header class="topbar">
-<a class="brand" href="admin.html">BojexSim ADMIN</a>
+<a class="brand" href="admin.html"><span class="admin-brand-shield" aria-hidden="true">✓</span>BojexSim <span>ADMIN</span></a>
 <nav><a href="index.html">Customer site ↗</a><button class="admin-button" type="button" data-signout>Sign out</button></nav>
 </header>
 <main class="admin-shell">
 <div class="admin-heading">
 <div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin overview</h1><div class="admin-identity">Signed in as <strong id="admin-user">Administrator</strong> · <span id="admin-updated">Loading live data…</span></div></div>
-<div class="admin-actions"><a class="admin-button" href="admin-customers.html">Manage customers</a><button class="admin-button primary" id="admin-refresh" type="button">Refresh data</button></div>
+<div class="admin-actions"><button class="admin-button primary" id="admin-refresh" type="button">Refresh data</button></div>
 </div>
 <div class="admin-alert" id="admin-error" role="status" hidden></div>
 <section class="admin-stat-grid" aria-label="Platform statistics">
@@ -66,20 +66,7 @@
 <div id="admin-services"><div class="empty">Loading services…</div></div>
 </section>
 </div>
-<section class="admin-panel" style="margin-top:16px">
-<h2>Management centre</h2>
-<div class="admin-links">
-<a href="admin-customers.html">Customers<span>Accounts and customer records</span></a>
-<a href="admin-wallets.html">Wallet operations<span>Funding and wallet ledger</span></a>
-<a href="admin-sms-orders.html">SMS orders<span>Number purchases and message status</span></a>
-<a href="admin-providers.html">SMS providers<span>Provider routing and API setup</span></a>
-<a href="admin-sms-board.html">SMS board management<span>Servers, services, pools and pricing controls</span></a>
-<a href="admin-pricing.html">SMS pricing<span>Markup and fixed customer prices</span></a>
-<a href="admin-settings.html">Platform settings<span>Configuration and controls</span></a>
-<a href="admin-support.html">Support inbox<span>Live customer chats and replies</span></a>
-<a href="admin-notifications.html">Notifications centre<span>Activity alerts and customer announcements</span></a>
-</div>
-</section>
+
 </main>
 <footer class="footer">BojexSim administration · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></footer>
 <script type="module" src="auth.js?v=bojexsim-customer-fix-v7"></script>
