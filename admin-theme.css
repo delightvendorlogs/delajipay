@@ -1,174 +1,51 @@
-/* Shared BojexSim administrator theme: navy surfaces, cyan accents, high-contrast controls. */
-body[data-admin-only]{color-scheme:dark;background:radial-gradient(ellipse at 12% 0%,#1a47712b,transparent 38%),#091326!important;color:#eaf3ff!important;font-family:'DM Sans',Inter,system-ui,sans-serif}
-body[data-admin-only] .topbar,body[data-admin-only] .app-header{background:#0a172b!important;border-bottom:1px solid #263b58!important;color:#eaf3ff!important}
-body[data-admin-only] .brand,body[data-admin-only] .app-brand{color:#f0f6ff!important}
-body[data-admin-only] .brand span,body[data-admin-only] .app-brand em{color:#6bdcf4!important}
-body[data-admin-only] h1,body[data-admin-only] h2,body[data-admin-only] h3,body[data-admin-only] strong,body[data-admin-only] label{color:#eaf3ff}
-body[data-admin-only] .muted,body[data-admin-only] .admin-note,body[data-admin-only] .admin-identity,body[data-admin-only] small{color:#9aabc4}
-body[data-admin-only] .panel,body[data-admin-only] .admin-panel,body[data-admin-only] .admin-stat,body[data-admin-only] .customer-count article,body[data-admin-only] .customer-card,body[data-admin-only] .detail-card,body[data-admin-only] .inbox-panel,body[data-admin-only] .inbox-item,body[data-admin-only] .settings-stat,body[data-admin-only] .admin-withdrawal,body[data-admin-only] .notify-item{background:linear-gradient(145deg,#122541,#0d1a30)!important;border:1px solid #2b4261!important;color:#eaf3ff!important;box-shadow:none}
-body[data-admin-only] .admin-stat small,body[data-admin-only] .customer-count small,body[data-admin-only] .customer-card-meta small,body[data-admin-only] .detail-card small,body[data-admin-only] .detail-meta small,body[data-admin-only] .activity-row small,body[data-admin-only] .notify-item p,body[data-admin-only] .notify-item small{color:#9aabc4!important}
-body[data-admin-only] input,body[data-admin-only] select,body[data-admin-only] textarea{background:#0a1830!important;border:1px solid #38516f!important;color:#eef6ff!important;caret-color:#67d9f2}
-body[data-admin-only] input::placeholder,body[data-admin-only] textarea::placeholder{color:#8197b4!important;opacity:1}
-body[data-admin-only] input:focus,body[data-admin-only] select:focus,body[data-admin-only] textarea:focus{outline:0;border-color:#59c7e9!important;box-shadow:0 0 0 3px #35b8e51c}
-body[data-admin-only] .admin-button,body[data-admin-only] .admin-button:not(.primary),body[data-admin-only] .inbox-action.secondary,body[data-admin-only] .admin-withdrawal button:not(.primary){background:#1b3552!important;border:1px solid #426080!important;color:#eaf3ff!important}
-body[data-admin-only] .admin-button.primary,body[data-admin-only] .inbox-action,body[data-admin-only] .inbox-form button,body[data-admin-only] .chat-compose-actions button,body[data-admin-only] .notify-form button,body[data-admin-only] .admin-withdrawal button.primary{background:linear-gradient(110deg,#5b9cf5,#31c9e4)!important;border:0!important;color:#061327!important}
-body[data-admin-only] .btn,body[data-admin-only] .button-primary{background:linear-gradient(110deg,#5b9cf5,#31c9e4)!important;color:#061327!important;border:0!important}
-body[data-admin-only] a{color:#76dff4}
-body[data-admin-only] .back,body[data-admin-only] .admin-panel-head a,body[data-admin-only] .admin-links a{color:#76dff4!important}
-body[data-admin-only] .admin-links a{background:#122541!important;border:1px solid #2b4261!important}
-body[data-admin-only] .admin-links a span{color:#9aabc4!important}
-body[data-admin-only] .admin-table th{background:#172d49!important;color:#8fe5f7!important;border-color:#2b4261!important}
-body[data-admin-only] .admin-table td{color:#dce9f8!important;border-color:#2b4261!important}
-body[data-admin-only] .admin-state,body[data-admin-only] .pill{background:#263d5a;color:#dcecff}
-body[data-admin-only] .admin-state.good,body[data-admin-only] .pill.active,body[data-admin-only] .pill.on{background:#123d36!important;color:#8ef0c5!important}
-body[data-admin-only] .admin-state.bad,body[data-admin-only] .pill.inactive,body[data-admin-only] .pill.off{background:#482b35!important;color:#ffb5c0!important}
-body[data-admin-only] .notice,body[data-admin-only] .admin-alert{background:#3b321d!important;border:1px solid #756035!important;color:#f6df9b!important}
-body[data-admin-only] .notice[data-kind="error"],body[data-admin-only] .admin-alert.error{background:#421f2a!important;border-color:#79404b!important;color:#ffc0c8!important}
-body[data-admin-only] .notice[data-kind="success"]{background:#123d36!important;border-color:#286d5a!important;color:#a7f2d0!important}
-body[data-admin-only] .empty,body[data-admin-only] .detail-empty{color:#9aabc4!important;border-color:#38516f!important}
-body[data-admin-only] .footer,body[data-admin-only] .app-footer{background:#091326!important;border-top:1px solid #253b58!important;color:#8298b3!important}
-body[data-admin-only] .inbox-chat,body[data-admin-only] .chat-box{background:#0b1a2d!important;border-color:#2b4261!important}
-body[data-admin-only] .inbox-message,body[data-admin-only] .chat-message{background:#172e49!important;color:#eaf3ff!important;border-color:#35516f!important}
-body[data-admin-only] .inbox-message.admin,body[data-admin-only] .chat-message.mine{background:#164536!important;color:#eafff5!important;border-color:#286d58!important}
-body[data-admin-only] .inbox-message small,body[data-admin-only] .chat-message small{color:#a8bfd3!important}
-body[data-admin-only] .chat-composer-bar{background:#0a1830!important;border-color:#38516f!important}
-body[data-admin-only] .chat-composer-bar textarea{background:transparent!important;border:0!important;color:#eef6ff!important}
-.topbar,.app-header{position:relative;overflow:visible;z-index:1000}.admin-nav-menu{position:relative;display:inline-block;flex:0 0 auto;margin:0;z-index:1100}.topbar.admin-menu-host,.app-header.admin-menu-host{padding-right:165px!important}.admin-nav-menu-floating{position:absolute!important;top:10px!important;right:12px!important;left:auto!important;z-index:99999!important;display:block!important}.admin-nav-menu-floating>summary{min-width:132px;justify-content:center;white-space:nowrap;box-shadow:0 5px 18px #0005}
-.admin-nav-menu>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #38516f;border-radius:10px;background:#132946;color:#eaf3ff;font-size:12px;font-weight:800;cursor:pointer}
-.admin-nav-menu>summary::-webkit-details-marker{display:none}
-.admin-nav-menu>summary:before{content:"☰";font-size:17px;color:#7ce1f4}
-.admin-nav-menu[open]>summary{border-color:#58c9e9;background:#183452}
-.admin-nav-menu-panel{position:fixed;right:12px;left:auto;top:58px;z-index:100000;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 88px);overflow:auto;padding:10px;background:#10213b;border:1px solid #36516f;border-radius:13px;box-shadow:0 18px 48px #0009}
-.admin-nav-menu-panel a{display:block;padding:10px;border-radius:8px;color:#eaf3ff!important;font-size:12px;font-weight:700}
-.admin-nav-menu-panel a:hover,.admin-nav-menu-panel a[aria-current=page]{background:#183452;color:#80e2f6!important}
-.admin-nav-menu-panel .admin-nav-external{grid-column:1/-1;border-top:1px solid #2b4261;margin-top:5px;padding-top:12px}
-@media(max-width:760px){body[data-admin-only] .topbar{padding:0 14px;gap:9px}body[data-admin-only] .topbar .brand{font-size:17px}.topbar.admin-menu-host,.app-header.admin-menu-host{padding-right:150px!important}.admin-nav-menu-floating{top:8px!important;right:8px!important}.admin-nav-menu-floating>summary{padding:9px 11px}.admin-nav-menu-panel{top:56px;right:8px;width:min(360px,calc(100vw - 16px));grid-template-columns:1fr}}
-
-body[data-admin-only] .btn.secondary,body[data-admin-only] button.secondary{background:#1b3552!important;border:1px solid #426080!important;color:#eaf3ff!important}
-body[data-admin-only] .btn.danger,body[data-admin-only] button.danger{background:#482b35!important;border:1px solid #79404b!important;color:#ffc0c8!important}
-
-/* Keep administrator destinations inside the hamburger menu; leave sign-out visible. */
-body[data-admin-only] .topbar nav>a,body[data-admin-only] .app-header .app-nav>a{display:none!important}
-body[data-admin-only] .topbar nav .signout-btn,body[data-admin-only] .app-header .app-nav .nav-signout{display:inline-flex!important}
-
-
-/* BojexSim administrator pages: matching light-blue and white theme */
-body[data-admin-only]{color-scheme:light;background:#f3f8ff!important;color:#18324d!important;font-family:'DM Sans',Inter,system-ui,sans-serif}
-body[data-admin-only] .topbar,body[data-admin-only] .app-header{background:#fff!important;border-bottom:1px solid #e0ebf5!important;color:#18324d!important;box-shadow:0 3px 16px #1d5d9010}
-body[data-admin-only] .brand,body[data-admin-only] .app-brand{color:#173b5c!important}
-body[data-admin-only] .brand span,body[data-admin-only] .app-brand em{color:#2586d8!important}
-body[data-admin-only] h1,body[data-admin-only] h2,body[data-admin-only] h3,body[data-admin-only] strong,body[data-admin-only] label{color:#173b5c}
-body[data-admin-only] .muted,body[data-admin-only] .admin-note,body[data-admin-only] .admin-identity,body[data-admin-only] small{color:#71869c}
-body[data-admin-only] .panel,body[data-admin-only] .admin-panel,body[data-admin-only] .admin-stat,body[data-admin-only] .customer-count article,body[data-admin-only] .customer-card,body[data-admin-only] .detail-card,body[data-admin-only] .inbox-panel,body[data-admin-only] .inbox-item,body[data-admin-only] .settings-stat,body[data-admin-only] .admin-withdrawal,body[data-admin-only] .notify-item{background:#fff!important;border:1px solid #dce9f5!important;color:#18324d!important;box-shadow:0 5px 18px #245b8510!important}
-body[data-admin-only] input,body[data-admin-only] select,body[data-admin-only] textarea{background:#fff!important;border:1px solid #d4e3f1!important;color:#18324d!important;caret-color:#267fc7}
-body[data-admin-only] input::placeholder,body[data-admin-only] textarea::placeholder{color:#8a9bad!important}
-body[data-admin-only] input:focus,body[data-admin-only] select:focus,body[data-admin-only] textarea:focus{outline:0;border-color:#65aee5!important;box-shadow:0 0 0 3px #65aee526!important}
-body[data-admin-only] .admin-button,body[data-admin-only] .admin-button:not(.primary),body[data-admin-only] .inbox-action.secondary,body[data-admin-only] .admin-withdrawal button:not(.primary),body[data-admin-only] .btn.secondary,body[data-admin-only] button.secondary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
-body[data-admin-only] .admin-button.primary,body[data-admin-only] .inbox-action,body[data-admin-only] .inbox-form button,body[data-admin-only] .chat-compose-actions button,body[data-admin-only] .notify-form button,body[data-admin-only] .admin-withdrawal button.primary,body[data-admin-only] .btn,body[data-admin-only] .button-primary{background:#2788df!important;border:0!important;color:#fff!important}
-body[data-admin-only] a,body[data-admin-only] .back,body[data-admin-only] .admin-panel-head a,body[data-admin-only] .admin-links a{color:#2479bc!important}
-body[data-admin-only] .admin-links a{background:#f7fbff!important;border:1px solid #dce9f5!important}
-body[data-admin-only] .admin-links a span{color:#71869c!important}
-body[data-admin-only] .admin-table th{background:#eaf4fd!important;color:#286b9e!important;border-color:#dce9f5!important}
-body[data-admin-only] .admin-table td{color:#294b68!important;border-color:#e4edf5!important}
+/* BojexSim administrator UI — consistent light-blue and white theme. */
+:root{--admin-ink:#173b5c;--admin-muted:#71869c;--admin-line:#d8e8f6;--admin-bg:#f2f8ff;--admin-blue:#2788df;--admin-blue-dark:#176db5;--admin-shadow:0 8px 26px rgba(31,100,158,.08)}
+body[data-admin-only]{color-scheme:light!important;background:var(--admin-bg)!important;color:var(--admin-ink)!important;font-family:Inter,'DM Sans',system-ui,sans-serif!important}
+body[data-admin-only] .topbar,body[data-admin-only] .app-header{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px;padding:0 max(18px,calc((100% - 1160px)/2));background:#fff!important;border-bottom:1px solid var(--admin-line)!important;color:var(--admin-ink)!important;box-shadow:0 4px 18px rgba(31,100,158,.045)}
+body[data-admin-only] .topbar .brand,body[data-admin-only] .app-header .app-brand{display:inline-flex;align-items:center;gap:10px;color:var(--admin-ink)!important;font-weight:850}
+body[data-admin-only] .brand span:not(.admin-brand-shield),body[data-admin-only] .app-brand em{color:var(--admin-blue)!important}
+body[data-admin-only] .admin-brand-shield,body[data-admin-only] .app-brand-mark{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid #b9d9f5;border-radius:12px;background:#e7f3ff;color:#2479bc!important;font-size:20px;line-height:1;font-weight:900;box-shadow:0 4px 14px rgba(31,100,158,.10)}
+body[data-admin-only] h1,body[data-admin-only] h2,body[data-admin-only] h3,body[data-admin-only] h4,body[data-admin-only] strong,body[data-admin-only] label{color:var(--admin-ink)!important}
+body[data-admin-only] p,body[data-admin-only] small,body[data-admin-only] .muted,body[data-admin-only] .admin-note,body[data-admin-only] .admin-identity{color:var(--admin-muted)!important}
+body[data-admin-only] .panel,body[data-admin-only] .admin-panel,body[data-admin-only] .admin-stat,body[data-admin-only] .customer-count article,body[data-admin-only] .customer-card,body[data-admin-only] .detail-card,body[data-admin-only] .inbox-panel,body[data-admin-only] .inbox-item,body[data-admin-only] .settings-stat,body[data-admin-only] .admin-withdrawal,body[data-admin-only] .notify-item,body[data-admin-only] .admin-links a{background:#fff!important;border:1px solid var(--admin-line)!important;color:var(--admin-ink)!important;box-shadow:var(--admin-shadow)!important}
+body[data-admin-only] input,body[data-admin-only] select,body[data-admin-only] textarea{background:#fff!important;border:1px solid #cbdff0!important;color:var(--admin-ink)!important;caret-color:var(--admin-blue)!important}
+body[data-admin-only] input::placeholder,body[data-admin-only] textarea::placeholder{color:#91a4b7!important;opacity:1}
+body[data-admin-only] input:focus,body[data-admin-only] select:focus,body[data-admin-only] textarea:focus{outline:0;border-color:#66afe5!important;box-shadow:0 0 0 3px #2788df20!important}
+body[data-admin-only] .admin-button,body[data-admin-only] .admin-button:not(.primary),body[data-admin-only] .inbox-action.secondary,body[data-admin-only] .admin-withdrawal button:not(.primary),body[data-admin-only] .btn.secondary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
+body[data-admin-only] .admin-button.primary,body[data-admin-only] .inbox-action,body[data-admin-only] .inbox-form button,body[data-admin-only] .chat-compose-actions button,body[data-admin-only] .notify-form button,body[data-admin-only] .admin-withdrawal button.primary,body[data-admin-only] .btn:not(.secondary){background:var(--admin-blue)!important;border:1px solid var(--admin-blue)!important;color:#fff!important}
+body[data-admin-only] a,body[data-admin-only] .back,body[data-admin-only] .admin-panel-head a{color:#2479bc}
+body[data-admin-only] .admin-links a{background:#fff!important;color:var(--admin-ink)!important}
+body[data-admin-only] .admin-links a span{color:var(--admin-muted)!important}
+body[data-admin-only] .admin-table th,body[data-admin-only] table th{background:#eaf4fd!important;color:#286b9e!important;border-color:#dce9f5!important}
+body[data-admin-only] .admin-table td,body[data-admin-only] table td{background:#fff!important;color:#294b68!important;border-color:#e4edf5!important}
 body[data-admin-only] .admin-state,body[data-admin-only] .pill{background:#eaf3fc!important;color:#3b6488!important}
 body[data-admin-only] .admin-state.good,body[data-admin-only] .pill.active,body[data-admin-only] .pill.on{background:#e5f7ef!important;color:#18794e!important}
 body[data-admin-only] .admin-state.bad,body[data-admin-only] .pill.inactive,body[data-admin-only] .pill.off{background:#fff0f1!important;color:#b23e50!important}
 body[data-admin-only] .notice,body[data-admin-only] .admin-alert{background:#fff7e3!important;border:1px solid #f0dca5!important;color:#80621d!important}
-body[data-admin-only] .notice[data-kind="error"],body[data-admin-only] .admin-alert.error{background:#fff0f1!important;border-color:#f1cbd1!important;color:#a73749!important}
-body[data-admin-only] .notice[data-kind="success"]{background:#e8f8f0!important;border-color:#c4ead6!important;color:#18794e!important}
+body[data-admin-only] .notice[data-kind=error],body[data-admin-only] .admin-alert.error{background:#fff0f1!important;border-color:#f1cbd1!important;color:#a73749!important}
+body[data-admin-only] .notice[data-kind=success]{background:#e8f8f0!important;border-color:#c4ead6!important;color:#18794e!important}
 body[data-admin-only] .empty,body[data-admin-only] .detail-empty{color:#71869c!important;border-color:#d4e3f1!important}
 body[data-admin-only] .footer,body[data-admin-only] .app-footer{background:#fff!important;border-top:1px solid #e0ebf5!important;color:#71869c!important}
-body[data-admin-only] .inbox-chat,body[data-admin-only] .chat-box,body[data-admin-only] .chat-composer-bar{background:#f6faff!important;border-color:#dce9f5!important}
-body[data-admin-only] .inbox-message,body[data-admin-only] .chat-message{background:#edf5fc!important;color:#254966!important;border-color:#d5e5f2!important}
-body[data-admin-only] .inbox-message.admin,body[data-admin-only] .chat-message.mine{background:#dff0ff!important;color:#174d77!important;border-color:#b9d9f2!important}
+body[data-admin-only] .inbox-chat,body[data-admin-only] .chat-box{background:#f6faff!important;border-color:#d8e8f6!important}
+body[data-admin-only] .inbox-message,body[data-admin-only] .chat-message{background:#edf6ff!important;color:#294f6e!important;border-color:#d5e8f8!important}
+body[data-admin-only] .inbox-message.admin,body[data-admin-only] .chat-message.mine{background:#dff3e9!important;color:#176b49!important;border-color:#bfe7d2!important}
 body[data-admin-only] .inbox-message small,body[data-admin-only] .chat-message small{color:#71869c!important}
-body[data-admin-only] .chat-composer-bar textarea{background:transparent!important;border:0!important;color:#18324d!important}
-body[data-admin-only] .admin-nav-menu>summary{background:#edf6ff!important;border-color:#cfe3f6!important;color:#216da9!important}
-body[data-admin-only] .admin-nav-menu>summary:before{color:#247fc4!important}
-body[data-admin-only] .admin-nav-menu[open]>summary{background:#dceeff!important;border-color:#8fc5ef!important}
-body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border-color:#d7e6f3!important;box-shadow:0 18px 48px #1b4c7525!important}
-body[data-admin-only] .admin-nav-menu-panel a{color:#254966!important}
-body[data-admin-only] .admin-nav-menu-panel a:hover,body[data-admin-only] .admin-nav-menu-panel a[aria-current=page]{background:#edf6ff!important;color:#176db5!important}
-body[data-admin-only] .admin-nav-menu-panel .admin-nav-external{border-color:#e1ebf4!important}
-
-
-/* Final admin component overrides, including page-local inline component themes */
-body[data-admin-only]{color-scheme:light!important;background:#f2f8ff!important;color:#173b5c!important}
-body[data-admin-only] .sms-admin-metrics article,
-body[data-admin-only] .admin-stat,
-body[data-admin-only] .admin-panel,
-body[data-admin-only] .panel,
-body[data-admin-only] .stat-card,
-body[data-admin-only] .metric-card,
-body[data-admin-only] .customer-count article,
-body[data-admin-only] .admin-card,
-body[data-admin-only] .admin-table-wrap{
- background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important;
- box-shadow:0 8px 24px rgba(31,100,158,.07)!important
-}
-body[data-admin-only] .sms-admin-metrics article strong,
-body[data-admin-only] .admin-stat strong,
-body[data-admin-only] .stat-card strong,
-body[data-admin-only] .metric-card strong{color:#176db5!important}
-body[data-admin-only] .sms-admin-metrics article small{color:#71869c!important}
-body[data-admin-only] .sms-order-card,
-body[data-admin-only] .sms-order-row,
-body[data-admin-only] .admin-order-card,
-body[data-admin-only] .admin-transaction-row,
-body[data-admin-only] .admin-wallet-row,
-body[data-admin-only] .customer-row{
- background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important
-}
-body[data-admin-only] .sms-order-card strong,
-body[data-admin-only] .sms-order-row strong,
-body[data-admin-only] .admin-order-card strong{color:#173b5c!important}
-body[data-admin-only] .admin-table-wrap table,
-body[data-admin-only] .admin-table{background:#fff!important}
-body[data-admin-only] .admin-table th,
-body[data-admin-only] .admin-table thead th{background:#e7f3ff!important;color:#286b9e!important;border-color:#d8e8f6!important}
-body[data-admin-only] .admin-table td{background:#fff!important;color:#31536f!important;border-color:#e2edf6!important}
-body[data-admin-only] .admin-table tbody tr:hover td{background:#f4f9ff!important}
-body[data-admin-only] .admin-wallet-card,
-body[data-admin-only] .wallet-summary,
-body[data-admin-only] .balance-card{
- background:linear-gradient(125deg,#dcefff,#c5e3ff 60%,#eaf5ff)!important;
- color:#173b5c!important;border:1px solid #b9d9f5!important
-}
-body[data-admin-only] .admin-wallet-card strong,
-body[data-admin-only] .wallet-summary strong,
-body[data-admin-only] .balance-card strong{color:#176db5!important}
-body[data-admin-only] .status-success,
-body[data-admin-only] .status-completed,
-body[data-admin-only] .status-received,
-body[data-admin-only] .pill.success{background:#e4f7ed!important;color:#167447!important;border:1px solid #bce8d0!important}
-body[data-admin-only] .status-pending,
-body[data-admin-only] .status-waiting{background:#fff6df!important;color:#866319!important}
-body[data-admin-only] .status-failed,
-body[data-admin-only] .status-cancelled,
-body[data-admin-only] .status-expired{background:#fff0f1!important;color:#ad3c4d!important}
-body[data-admin-only] .admin-button.primary,
-body[data-admin-only] .btn-primary,
-body[data-admin-only] button.primary{background:#2788df!important;color:#fff!important}
-
-
-/* High-contrast SMS order table: this page has legacy inline navy styles. */
-body[data-admin-only] .sms-admin-metrics article{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 5px 18px rgba(31,100,158,.08)!important}
+body[data-admin-only] .chat-composer-bar{background:#fff!important;border-color:#d8e8f6!important}
+body[data-admin-only] .chat-composer-bar textarea{background:transparent!important;border:0!important;color:#173b5c!important}
+body[data-admin-only] .sms-admin-metrics article,body[data-admin-only] .sms-orders-table-wrap{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:var(--admin-shadow)!important}
 body[data-admin-only] .sms-admin-metrics article small{color:#71869c!important}
 body[data-admin-only] .sms-admin-metrics article strong{color:#176db5!important}
-body[data-admin-only] .sms-orders-table-wrap{background:#fff!important;border-color:#d8e8f6!important}
-body[data-admin-only] .sms-orders-table th{background:#eaf4fd!important;color:#246b9f!important;border-color:#d8e8f6!important}
-body[data-admin-only] .sms-orders-table td{background:#fff!important;color:#244761!important;border-color:#e2edf6!important}
-body[data-admin-only] .sms-orders-table td.status-cell{color:#176db5!important;font-weight:800!important}
-body[data-admin-only] .sms-orders-table .status-cell[data-status="received"],body[data-admin-only] .sms-orders-table .status-cell[data-status="completed"]{color:#18794e!important}
-body[data-admin-only] .sms-orders-table .status-cell[data-status="failed"],body[data-admin-only] .sms-orders-table .status-cell[data-status="cancelled"],body[data-admin-only] .sms-orders-table .status-cell[data-status="refunded"],body[data-admin-only] .sms-orders-table .status-cell[data-status="expired"]{color:#b23e50!important}
-body[data-admin-only] #sms-order-count,body[data-admin-only] #sms-order-updated{color:#526f88!important}
-body[data-admin-only] #sms-orders-body .empty{background:#fff!important;color:#71869c!important}
-body[data-admin-only] .admin-nav-menu>summary{background:#edf6ff!important;border:1px solid #cfe3f6!important;color:#216da9!important}
-body[data-admin-only] .admin-nav-menu>summary:before{color:#247fc4!important}
-body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 18px 48px rgba(24,65,99,.18)!important}
-body[data-admin-only] .admin-nav-menu-panel a{color:#173b5c!important}
+body[data-admin-only] .sms-orders-table th{background:#eaf4fd!important;color:#286b9e!important}
+body[data-admin-only] .sms-orders-table td{background:#fff!important;color:#244761!important}
+body[data-admin-only] .sms-orders-table td.status-cell[data-status=received],body[data-admin-only] .sms-orders-table td.status-cell[data-status=completed]{color:#18794e!important}
+body[data-admin-only] .sms-orders-table td.status-cell[data-status=failed],body[data-admin-only] .sms-orders-table td.status-cell[data-status=cancelled],body[data-admin-only] .sms-orders-table td.status-cell[data-status=refunded],body[data-admin-only] .sms-orders-table td.status-cell[data-status=expired]{color:#b23e50!important}
+body[data-admin-only] .admin-nav-menu{position:relative;display:inline-block;z-index:1100}
+body[data-admin-only] .admin-nav-menu>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #cfe3f6;border-radius:11px;background:#edf6ff!important;color:#216da9!important;font-size:13px;font-weight:850;cursor:pointer}
+body[data-admin-only] .admin-nav-menu>summary::-webkit-details-marker{display:none}
+body[data-admin-only] .admin-nav-menu>summary:before{content:"☰";font-size:17px;color:#247fc4}
+body[data-admin-only] .admin-nav-menu-panel{position:fixed;right:14px;left:auto;top:78px;z-index:100000;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;padding:12px;background:#fff!important;border:1px solid #d8e8f6!important;border-radius:15px;box-shadow:0 18px 48px rgba(24,65,99,.18)!important}
+body[data-admin-only] .admin-nav-menu-panel a{display:block;padding:11px;border-radius:9px;color:#254966!important;font-size:12px;font-weight:750}
 body[data-admin-only] .admin-nav-menu-panel a:hover,body[data-admin-only] .admin-nav-menu-panel a[aria-current=page]{background:#edf6ff!important;color:#176db5!important}
-
-/* Consistent BojexSim shield mark in every admin header. */
-body[data-admin-only] .topbar .brand{display:inline-flex;align-items:center;gap:9px}
-body[data-admin-only] .topbar .brand .admin-brand-shield{display:inline-grid;place-items:center;width:31px;height:31px;border:1px solid #b9d9f5;border-radius:10px;background:#e7f3ff;color:#2479bc!important;font-size:18px;line-height:1;font-weight:900}
+body[data-admin-only] .admin-nav-menu-panel .admin-nav-external{grid-column:1/-1;border-top:1px solid #dceaf6;margin-top:5px;padding-top:12px}
+body[data-admin-only] .admin-nav-menu-floating{position:relative!important;top:auto!important;right:auto!important}
+@media(max-width:760px){body[data-admin-only] .topbar,body[data-admin-only] .app-header{padding:0 14px!important;min-height:64px}body[data-admin-only] .admin-nav-menu-panel{top:70px}body[data-admin-only] .admin-shell{margin-top:22px;padding-left:14px;padding-right:14px}}
