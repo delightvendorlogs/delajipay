@@ -186,3 +186,35 @@
 
 /* BojexSim identity polish */
 .bjverify-brand .brand-mark{border:1px solid #8de9fb;background:radial-gradient(circle at 28% 20%,#285b82,#10213d 72%);box-shadow:0 0 0 3px #38bde812,0 8px 25px #168acb45;transition:transform .28s ease,box-shadow .28s ease}.bjverify-brand:hover .brand-mark{transform:rotate(7deg) scale(1.06);box-shadow:0 0 0 4px #38bde81c,0 10px 30px #168acb70}.bjverify-brand .brand-word{font-weight:850;letter-spacing:-.9px;text-shadow:0 0 18px #5acff51a}
+
+
+/* BojexSim landing and public customer pages: blue-and-white palette */
+:root{--ink:#173b5c;--muted:#6f8498;--blue:#2788df;--cyan:#63b8ed}
+body.bjverify-site{background:#f4f9ff!important;color:#173b5c!important}
+.bjverify-header,.bjverify-header.is-scrolled{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #dfebf5!important;box-shadow:0 8px 24px #245b8510!important}
+.bjverify-header .brand-word,.bjverify-footer .brand-word{color:#173b5c!important}
+.bjverify-nav a{color:#45647f!important}
+.bjverify-nav a:hover{color:#247fc4!important}
+.announcement{background:#e9f4ff!important;color:#286b9e!important;border-color:#d5e8f8!important}
+.bjverify-hero,.numbers-section,.how-section,.benefits-section,.faq-section{background:#f4f9ff!important;color:#173b5c!important}
+.bjverify-hero h1,.section-intro h2,.benefits-copy h2,.final-cta h2{color:#173b5c!important}
+.gradient-text{background:linear-gradient(100deg,#247fc4,#68b9ec)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+.hero-description,.section-intro p,.benefits-copy p,.faq-list p{color:#6f8498!important}
+.primary-button,.nav-cta{background:linear-gradient(110deg,#2788df,#56b2ed)!important;color:#fff!important}
+.secondary-button{background:#fff!important;border:1px solid #cfe1f1!important;color:#276d9f!important}
+.service-showcase,.stats-strip,.trust-row{background:#fff!important;color:#173b5c!important;border-color:#e0ebf5!important}
+.service-logo-card,.destination-card,.steps-row article,.benefits-panel,.benefit-list article,.faq-list details{background:#fff!important;border:1px solid #deebf6!important;color:#173b5c!important;box-shadow:0 8px 26px #245b8510!important}
+.service-logo-card b,.destination-card h3,.steps-row h3,.benefit-list h3,.faq-list summary{color:#214d70!important}
+.destination-card p,.steps-row p,.benefit-list p{color:#71869c!important}
+.destination-bottom,.text-link{color:#247fc4!important}
+.availability-pill{background:#eaf5ff!important;color:#2875b2!important}
+.final-cta{background:linear-gradient(125deg,#e6f3ff,#f8fbff)!important;color:#173b5c!important;border:1px solid #d8e9f7!important}
+.final-cta p,.bjverify-footer p,.bjverify-footer small{color:#71869c!important}
+.bjverify-footer{background:#fff!important;border-top:1px solid #e0ebf5!important;color:#71869c!important}
+.bjverify-footer a{color:#3979ad!important}
+.phone-shell{background:linear-gradient(145deg,#fff,#edf6ff)!important;border-color:#cfe3f6!important;color:#173b5c!important;box-shadow:0 24px 65px #24679b20!important}
+.phone-heading h3,.number-card strong,.message-card p{color:#173b5c!important}
+.number-card,.message-card,.float-tag{background:#fff!important;border-color:#dce9f5!important;color:#173b5c!important}
+.number-card-bottom,.message-label,.message-app small,.float-tag small{color:#71869c!important}
+.message-app b,.float-tag b{color:#214d70!important}
+.hero-kicker,.section-kicker{color:#247fc4!important}
