@@ -50,7 +50,8 @@
 .admin-empty{padding:17px 0;color:#71869c;font-size:12px}
 .admin-footer{padding:22px 16px;text-align:center;background:#fff;border-top:1px solid #d8e8f6;color:#71869c;font-size:11px}
 .admin-footer a{color:#2479bc;font-weight:700}
-@media(max-width:760px){.admin-shell{padding:20px 14px 42px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-dashboard-grid{grid-template-columns:1fr}.admin-stat{padding:14px}.admin-welcome{padding:18px}.admin-welcome-mark{width:48px;height:48px;flex-basis:48px}}
+.admin-period-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.admin-period-tools label{font-size:11px;font-weight:800;color:#58748e}.admin-period-tools select,.admin-period-tools input{min-height:39px;padding:8px 10px;border:1px solid #cbdff0;border-radius:9px;background:#fff;color:#173b5c;font:700 11px Inter,system-ui}.admin-period-tools #admin-custom-dates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.admin-period-tools #admin-custom-dates[hidden]{display:none}.admin-period-tools #admin-custom-dates span{font-size:10px;color:#71869c}
+@media(max-width:760px){.admin-overview-tools{align-items:flex-start;flex-direction:column}.admin-period-tools{justify-content:flex-start}.admin-shell{padding:20px 14px 42px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-dashboard-grid{grid-template-columns:1fr}.admin-stat{padding:14px}.admin-welcome{padding:18px}.admin-welcome-mark{width:48px;height:48px;flex-basis:48px}}
 @media(max-width:390px){.admin-stat-grid{grid-template-columns:1fr 1fr}.admin-stat small{font-size:10px}.admin-stat strong{font-size:19px}.admin-heading h1{font-size:26px}}
 </style>
 </head>
@@ -69,13 +70,15 @@
 <div class="admin-welcome-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m13.5 20.3 4.3 4.2 8.7-9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div>
-<div class="admin-section-heading"><div><h2>Platform overview</h2><p>Live totals from your existing BojexSim records.</p></div></div>
-<section class="admin-stat-grid" aria-label="Platform statistics">
+<div class="admin-section-heading admin-overview-tools"><div><h2>Business overview</h2><p>Number-order performance for the selected period.</p></div><div class="admin-period-tools"><label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last week</option><option value="last30">Last month</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select><div id="admin-custom-dates" hidden><input id="admin-start-date" type="date" aria-label="Start date"><span>to</span><input id="admin-end-date" type="date" aria-label="End date"></div></div></div>
+<section class="admin-stat-grid" aria-label="Business performance">
+<article class="admin-stat"><small>Sales value · completed orders</small><strong id="stat-sales">—</strong></article>
+<article class="admin-stat"><small>Total number orders</small><strong id="stat-orders">—</strong></article>
+<article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
+<article class="admin-stat"><small>Profit · recorded provider costs</small><strong id="stat-profit">—</strong></article>
+<article class="admin-stat"><small>Awaiting provider cost record</small><strong id="stat-missing-cost">—</strong></article>
 <article class="admin-stat"><small>Total customers</small><strong id="stat-customers">—</strong></article>
-<article class="admin-stat"><small>Successful wallet funding</small><strong id="stat-funding">—</strong></article>
-<article class="admin-stat"><small>Successful funding count</small><strong id="stat-payments">—</strong></article>
-<article class="admin-stat"><small>Pending payments and orders</small><strong id="stat-pending">—</strong></article>
-<article class="admin-stat"><small>Posted wallet credits · recent 12</small><strong id="stat-ledger">—</strong></article>
+<article class="admin-stat"><small>Pending / waiting orders</small><strong id="stat-pending">—</strong></article>
 </section>
 <section class="admin-dashboard-grid">
 <article class="admin-panel"><div class="admin-panel-head"><h2>Recent wallet activity</h2></div><p class="admin-panel-note">Latest wallet ledger entries recorded on the platform.</p><div id="admin-activity"><div class="admin-empty">Loading wallet activity…</div></div></article>
