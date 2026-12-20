@@ -46,7 +46,20 @@ async function loadOverview() {
     if (error || !data?.success) throw new Error(data?.error || error?.message || "Could not load live dashboard data.");
     allSmsOrders = Array.isArray(data.orders) ? data.orders : [];
     dashboardEndpointAvailable = true;
-    setText("#stat-customers", Number(data.customers_count || 0).toLocaleString("en-NG"));
+    const metrics = data.metrics || {};
+    const fmt = value => Number(value || 0).toLocaleString("en-NG");
+    setText("#stat-customers", fmt(metrics.total_customers ?? data.customers_count));
+    setText("#stat-customer-total", fmt(metrics.total_customers ?? data.customers_count));
+    setText("#stat-deposits", money(metrics.total_deposits_kobo || 0));
+    setText("#stat-deposit-count", fmt(metrics.verified_deposits || 0) + " verified deposits");
+    setText("#stat-verified", fmt(metrics.verified_customers || 0));
+    setText("#stat-unverified", fmt(metrics.unverified_customers || 0));
+    setText("#stat-with-deposits", fmt(metrics.customers_with_deposits || 0));
+    setText("#stat-without-deposits", fmt(metrics.customers_without_deposits || 0));
+    setText("#stat-users", fmt(metrics.total_users ?? metrics.total_customers ?? data.customers_count));
+    setText("#stat-wallet-balance", money(metrics.wallet_balance_kobo || 0));
+    setText("#stat-total-orders", fmt(metrics.total_orders ?? allSmsOrders.length));
+    setText("#stat-transactions", fmt(metrics.total_transactions || 0));
     const note = $("#admin-data-note");
     if (note) {
       note.hidden = !data.orders_truncated;
@@ -64,8 +77,8 @@ async function loadOverview() {
       serviceSelect.value = names.includes(selected) ? selected : "all";
     }
     setText("#stat-customers", Number(data.customers_count || 0).toLocaleString("en-NG"));
-    setText("#stat-customer-total", Number(data.customers_count || 0).toLocaleString("en-NG"));
-    setText("#stat-order-total", allSmsOrders.length.toLocaleString("en-NG"));
+    setText("#stat-customer-total", fmt(metrics.total_customers ?? data.customers_count));
+    setText("#stat-order-total", fmt(metrics.total_orders ?? allSmsOrders.length));
     const errorNode = $("#admin-error");
     if (errorNode) { errorNode.hidden = true; errorNode.textContent = ""; }
     setText("#admin-updated", "Updated " + new Date(data.generated_at || Date.now()).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" }));
