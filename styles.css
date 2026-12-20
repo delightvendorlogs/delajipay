@@ -250,3 +250,20 @@ tbody tr:hover{background:#f4f9ff}
 .chat-message{background:#edf5fc;color:#254966}
 .chat-message.mine{background:#dff0ff;color:#174d77}
 .support-ticket.active{border-color:#83bce8;background:#eaf5ff}
+
+
+/* Global BojexSim readability pass for legacy static pages and legal content. */
+:root{--ink:#173b5c;--muted:#71869c;--line:#d8e8f6;--bg:#f2f8ff;--brand:#2788df;--brand2:#176db5}
+body:not([data-admin-only]){background:#f2f8ff!important;color:#173b5c!important}
+body:not([data-admin-only]) .site-header,body:not([data-admin-only]) .topbar,body:not([data-admin-only]) .app-header{background:#fff!important;border-color:#d8e8f6!important}
+body:not([data-admin-only]) .brand,body:not([data-admin-only]) .app-brand{color:#173b5c!important}
+body:not([data-admin-only]) .brand span,body:not([data-admin-only]) .app-brand em{color:#2788df!important}
+body:not([data-admin-only]) .app-brand-mark{background:#e7f3ff!important;border:1px solid #b9d9f5!important;color:#2479bc!important;box-shadow:0 4px 14px rgba(31,100,158,.10)!important}
+body:not([data-admin-only]) .panel,body:not([data-admin-only]) .card,body:not([data-admin-only]) .support-card,body:not([data-admin-only]) .faq-card{background:#fff!important;border-color:#d8e8f6!important;color:#173b5c!important;box-shadow:0 8px 24px rgba(31,100,158,.07)!important}
+body:not([data-admin-only]) h1,body:not([data-admin-only]) h2,body:not([data-admin-only]) h3,body:not([data-admin-only]) strong,body:not([data-admin-only]) label{color:#173b5c}
+body:not([data-admin-only]) p,body:not([data-admin-only]) small,body:not([data-admin-only]) .muted{color:#71869c}
+body:not([data-admin-only]) input,body:not([data-admin-only]) select,body:not([data-admin-only]) textarea{background:#fff!important;color:#173b5c!important;border-color:#cbdff0!important}
+body:not([data-admin-only]) input::placeholder,body:not([data-admin-only]) textarea::placeholder{color:#91a4b7!important;opacity:1}
+body:not([data-admin-only]) button,body:not([data-admin-only]) .button-primary{color:#fff}
+body:not([data-admin-only]) .footer,body:not([data-admin-only]) .app-footer{background:#fff!important;border-color:#d8e8f6!important;color:#71869c!important}
+body:not([data-admin-only]) .app-footer a{color:#2479bc!important}
