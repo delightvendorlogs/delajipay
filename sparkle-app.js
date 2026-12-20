@@ -24,23 +24,10 @@ if(dashboardMenu){
     if(adminDivider){adminDivider.hidden=false;adminDivider.style.display="block";}
   };
   try{
-    let {data:{session}}=await supabase.auth.getSession();
-    if(session){
-      const refreshed=await supabase.auth.refreshSession();
-      if(!refreshed.error&&refreshed.data?.session)session=refreshed.data.session;
-    }
+    const {data:{session}}=await supabase.auth.getSession();
     const user=session?.user;
     if(!user)return;
-    const name=user.user_metadata?.full_name?.trim()||user.email||"Customer";
-    const nameNode=document.querySelector("#dashboardMenuName");
-    const emailNode=document.querySelector("#dashboardMenuEmail");
-    if(nameNode)nameNode.textContent=name;
-    if(emailNode)emailNode.textContent=user.email||"—";
-    let admin=String(user.app_metadata?.role||"").trim().toLowerCase()==="admin";
-    if(!admin){
-      const {data:adminRow,error}=await supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
-      if(!error&&adminRow?.user_id===user.id)admin=true;
-    }
+    const admin=String(user.app_metadata?.role||"").trim().toLowerCase()==="admin";
     if(admin)showAdminLink();
   }catch(error){
     console.warn("Dashboard administrator menu check failed:",error);
