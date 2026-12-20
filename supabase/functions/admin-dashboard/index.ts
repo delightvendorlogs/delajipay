@@ -51,14 +51,16 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const [profiles, ledger, board] = await Promise.all([
+    const [profiles, ledger, board, orderCount, transactionCount] = await Promise.all([
       admin.from("profiles").select("id", { count: "exact", head: true }),
       admin.from("wallet_ledger")
-        .select("id,user_id,entry_type,amount_kobo,description,status,created_at")
+        .select("id,user_id,entry_type,amount_kobo,description,status")
         .order("created_at", { ascending: false }).limit(12),
       admin.from("platform_settings").select("sms_board_config").eq("singleton", true).maybeSingle(),
+      admin.from("sparkle_sms_orders").select("id", { count: "exact", head: true }),
+      admin.from("wallet_ledger").select("id", { count: "exact", head: true }),
     ]);
-    for (const result of [profiles, ledger, board]) {
+    for (const result of [profiles, ledger, board, orderCount, transactionCount]) {
       if (result.error) throw new Error("Unable to load one or more live dashboard records.");
     }
 
@@ -76,13 +78,74 @@ Deno.serve(async (req: Request) => {
       if (orders.length >= 50000) break;
     }
 
+    // Read-only lifetime reporting: Auth supplies verified status, while the
+    // wallet ledger supplies deposits, current net wallet balance and transaction count.
+    const customers: Array<{ id: string; email_confirmed_at?: string | null }> = [];
+    for (let page = 1; ; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) throw new Error("Unable to load customer verification totals.");
+      const users = data.users || [];
+      for (const account of users) {
+        if (String(account.app_metadata?.role || "").toLowerCase() !== "admin") {
+          customers.push({ id: account.id, email_confirmed_at: account.email_confirmed_at });
+        }
+      }
+      if (users.length < 1000) break;
+    }
+
+    const customerIds = new Set(customers.map(account => account.id));
+    const verifiedCustomers = customers.filter(account => Boolean(account.email_confirmed_at)).length;
+    const depositedCustomerIds = new Set<string>();
+    let totalDepositsKobo = 0;
+    let verifiedDeposits = 0;
+    let walletBalanceKobo = 0;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await admin.from("wallet_ledger")
+        .select("user_id,entry_type,amount_kobo,status,metadata,description")
+        .order("created_at", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw new Error("Unable to calculate wallet and deposit totals.");
+      const rows = data || [];
+      for (const row of rows) {
+        const amount = Number(row.amount_kobo || 0);
+        if (row.entry_type === "credit") walletBalanceKobo += amount;
+        else if (row.entry_type === "debit") walletBalanceKobo -= amount;
+        else if (row.entry_type === "reversal") walletBalanceKobo += amount;
+
+        const metadata = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
+        const isWalletFunding = row.entry_type === "credit"
+          && (metadata.purpose === "wallet_funding" || String(row.description || "").toLowerCase().startsWith("wallet funded"));
+        if (isWalletFunding && row.status === "posted") {
+          totalDepositsKobo += amount;
+          verifiedDeposits += 1;
+          if (row.user_id && customerIds.has(row.user_id)) depositedCustomerIds.add(row.user_id);
+        }
+      }
+      if (rows.length < pageSize) break;
+    }
+
+    const totalCustomers = customers.length;
+    const totalOrders = Number(orderCount.count || 0);
     return json({
       success: true,
-      customers_count: profiles.count || 0,
+      customers_count: totalCustomers,
       ledger: ledger.data || [],
       orders,
       orders_truncated: orders.length >= 50000,
       sms_board_config: board.data?.sms_board_config || {},
+      metrics: {
+        total_users: totalCustomers,
+        total_customers: totalCustomers,
+        verified_customers: verifiedCustomers,
+        unverified_customers: Math.max(0, totalCustomers - verifiedCustomers),
+        customers_with_deposits: depositedCustomerIds.size,
+        customers_without_deposits: Math.max(0, totalCustomers - depositedCustomerIds.size),
+        total_deposits_kobo: totalDepositsKobo,
+        verified_deposits: verifiedDeposits,
+        wallet_balance_kobo: walletBalanceKobo,
+        total_orders: totalOrders,
+        total_transactions: Number(transactionCount.count || 0),
+      },
       generated_at: new Date().toISOString(),
     });
   } catch (error) {
