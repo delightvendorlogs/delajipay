@@ -65,21 +65,35 @@
 <div><div class="admin-eyebrow">PLATFORM CONTROL CENTRE</div><h1>Admin Dashboard</h1><div class="admin-identity">Signed in as <strong id="admin-user">Administrator</strong> · <span id="admin-updated">Loading live data…</span></div></div>
 <div class="admin-actions"><button class="admin-button primary" id="admin-refresh" type="button">↻ Refresh dashboard</button></div>
 </section>
-<section class="admin-welcome">
-<div class="admin-welcome-copy"><h2>Welcome to BojexSim administration</h2><p>Monitor customer accounts, wallet activity and virtual-number operations from one place.<br>Use the menu to open customer management and the other administration tools.</p></div>
-<div class="admin-welcome-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.8 33 8.7v10.1c0 8.2-5.4 13.8-13 17.4C12.4 32.6 7 27 7 18.8V8.7L20 3.8Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m13.5 20.3 4.3 4.2 8.7-9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-</section>
 <div class="admin-alert" id="admin-error" role="status" hidden></div><div class="admin-data-note" id="admin-data-note" hidden></div>
-<div class="admin-section-heading admin-overview-tools"><div><h2>Business overview</h2><p>Number-order performance for the selected period.</p></div><div class="admin-period-tools"><label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last week</option><option value="last30">Last month</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select><div id="admin-custom-dates" hidden><input id="admin-start-date" type="date" aria-label="Start date"><span>to</span><input id="admin-end-date" type="date" aria-label="End date"></div></div></div>
-<section class="admin-stat-grid" aria-label="Business performance">
-<article class="admin-stat"><small>Sales value · completed orders</small><strong id="stat-sales">—</strong></article>
-<article class="admin-stat"><small id="stat-orders-label">Total number orders</small><strong id="stat-orders">—</strong></article>
-<article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
-<article class="admin-stat"><small>Profit · recorded provider costs</small><strong id="stat-profit">—</strong></article>
-<article class="admin-stat"><small>Awaiting provider cost record</small><strong id="stat-missing-cost">—</strong></article>
-<article class="admin-stat"><small>Total customers</small><strong id="stat-customers">—</strong></article>
-<article class="admin-stat"><small>Pending / waiting orders</small><strong id="stat-pending">—</strong></article>
+<section class="admin-section-heading admin-overview-tools">
+<div><h2>Total sales</h2><p>Filter sales by date, status and service.</p></div>
+<div class="admin-period-tools">
+<label for="admin-period">Period</label><select id="admin-period"><option value="today" selected>Today</option><option value="last7">Last week</option><option value="last30">Last month</option><option value="year">This year</option><option value="all">All time</option><option value="custom">Custom dates</option></select>
+<div id="admin-custom-dates" hidden><input id="admin-start-date" type="date" aria-label="Start date"><span>to</span><input id="admin-end-date" type="date" aria-label="End date"></div>
+<label for="admin-status">Status</label><select id="admin-status"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option><option value="all">All statuses</option></select>
+<label for="admin-service">Service</label><select id="admin-service"><option value="all" selected>All services</option></select>
+</div>
 </section>
+<section class="admin-stat-grid" aria-label="Sales summary">
+<article class="admin-stat"><small>Sales value</small><strong id="stat-sales">—</strong></article>
+<article class="admin-stat"><small id="stat-orders-label">Completed orders</small><strong id="stat-orders">—</strong></article>
+<article class="admin-stat"><small>Average order value</small><strong id="stat-aov">—</strong></article>
+<article class="admin-stat"><small>Total profit</small><strong id="stat-profit">—</strong></article>
+</section>
+<p class="admin-panel-note" style="margin:10px 2px 0">Sales and profit are calculated from actual virtual-number orders and their saved provider costs in the selected date range.</p>
+<section class="admin-section-heading"><div><h2>All-time activity</h2><p>Lifetime virtual-number activity.</p></div></section>
+<section class="admin-stat-grid" aria-label="All-time activity">
+<article class="admin-stat"><small>OTP sales, all time</small><strong id="stat-all-sales">—</strong></article>
+<article class="admin-stat"><small>Completed orders, all time</small><strong id="stat-all-orders">—</strong></article>
+<article class="admin-stat"><small>Total customers</small><strong id="stat-customers">—</strong></article>
+</section>
+<div class="admin-section-heading"><div><h2>Customers</h2><p>Customer account overview.</p></div></div>
+<section class="admin-stat-grid" aria-label="Customer overview">
+<article class="admin-stat"><small>Total customers</small><strong id="stat-customer-total">—</strong></article>
+<article class="admin-stat"><small>Orders placed, all time</small><strong id="stat-order-total">—</strong></article>
+</section>
+
 <section class="admin-dashboard-grid">
 <article class="admin-panel"><div class="admin-panel-head"><h2>Recent wallet activity</h2></div><p class="admin-panel-note">Latest wallet ledger entries recorded on the platform.</p><div id="admin-activity"><div class="admin-empty">Loading wallet activity…</div></div></article>
 <article class="admin-panel"><div class="admin-panel-head"><h2>SMS provider routing</h2></div><p class="admin-panel-note">Current routing availability from the saved SMS board configuration.</p><div id="admin-services"><div class="admin-empty">Loading provider routes…</div></div></article>
