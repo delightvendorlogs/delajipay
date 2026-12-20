@@ -724,3 +724,26 @@ body.bjverify-app .activity-status{border:1px solid #d8e8f6!important}
 body.bjverify-app .activity-status.status-received,body.bjverify-app .activity-status.status-completed{background:#e4f7ed!important;color:#167447!important;border-color:#bce8d0!important}
 body.bjverify-app .activity-status.status-failed,body.bjverify-app .activity-status.status-expired,body.bjverify-app .activity-status.status-cancelled,body.bjverify-app .activity-status.status-refunded{background:#fff0f1!important;color:#ad3c4d!important;border-color:#f1cbd1!important}
 body.bjverify-app .activity-status.status-waiting,body.bjverify-app .activity-status.status-unknown,body.bjverify-app .activity-status.status-creating{background:#fff6df!important;color:#866319!important;border-color:#f1dfad!important}
+
+
+/* Final dashboard hamburger palette: same BojexSim blue-and-white system. */
+body.bjverify-app .app-header{background:#fff!important;border-bottom:1px solid #d8e8f6!important}
+body.bjverify-app .app-mobile-menu{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:14px!important;background:#eaf4fd!important;border:1px solid #cfe3f6!important;color:#176db5!important;box-shadow:0 3px 10px rgba(31,100,158,.07)!important}
+body.bjverify-app .app-mobile-menu svg{width:24px!important;height:24px!important;stroke:#176db5!important;fill:none!important;stroke-width:2.2!important}
+body.bjverify-app #dashboardMenu.dashboard-menu-overlay{background:rgba(23,59,92,.34)!important;backdrop-filter:blur(3px)!important}
+body.bjverify-app #dashboardMenu .dashboard-side-menu{background:#fff!important;color:#173b5c!important;border:1px solid #d8e8f6!important;box-shadow:0 20px 55px rgba(23,59,92,.20)!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-head{background:#fff!important;color:#173b5c!important;border-bottom:1px solid #e2edf6!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-user{background:#edf6ff!important;border:1px solid #d8e8f6!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-user strong{color:#173b5c!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-user small{color:#71869c!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-links>a{background:transparent!important;color:#173b5c!important;border-radius:10px!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-links>a:hover,body.bjverify-app #dashboardMenu .dashboard-menu-links>a:focus-visible{background:#edf6ff!important;color:#176db5!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-links>a span{background:#e6f3ff!important;color:#247fc4!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-divider{background:#d8e8f6!important}
+body.bjverify-app #dashboardMenu #dashboardAdminLink{background:#eaf4fd!important;color:#176db5!important;font-weight:800!important;border:1px solid #cfe3f6!important}
+body.bjverify-app #dashboardMenu #dashboardAdminLink[hidden],body.bjverify-app #dashboardMenu #dashboardAdminDivider[hidden]{display:none!important}
+body.bjverify-app #dashboardMenu .dashboard-menu-signout{background:#fff!important;color:#b23e50!important;border:1px solid #f0d5da!important}
+body[data-admin-only] .admin-nav-menu>summary{background:#eaf4fd!important;border:1px solid #cfe3f6!important;color:#176db5!important;border-radius:12px!important}
+body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border:1px solid #d8e8f6!important;box-shadow:0 18px 42px rgba(23,59,92,.18)!important}
+body[data-admin-only] .admin-nav-menu-panel a{color:#173b5c!important}
+body[data-admin-only] .admin-nav-menu-panel a:hover,body[data-admin-only] .admin-nav-menu-panel a[aria-current=page]{background:#edf6ff!important;color:#176db5!important}
