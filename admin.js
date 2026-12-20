@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 const supabase = createClient(
   "https://fgkkzxfaxgkkcbkwbamx.supabase.co",
   "sb_publishable_ImuiMjql4SAceGSyvvgeww_YPC9X4I_",
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: window.sessionStorage?.getItem("bjverify-admin-impersonation") === "1" ? "bjverify-admin-impersonation-auth-token" : undefined } }
 );
 
 const $ = (selector) => document.querySelector(selector);
@@ -18,19 +18,8 @@ const showError = (message) => {
 let allSmsOrders = [];
 let dashboardEndpointAvailable = false;
 
-let { data: { session }, error: sessionError } = await supabase.auth.getSession();
-if (session) {
-  const refreshed = await supabase.auth.refreshSession();
-  if (!refreshed.error && refreshed.data?.session) session = refreshed.data.session;
-  else if (refreshed.error) session = null;
-}
-let isAdmin = session?.user?.app_metadata?.role === "admin";
-if (session && !isAdmin) {
-  try {
-    const { data, error } = await supabase.from("admin_users").select("user_id").eq("user_id", session.user.id).maybeSingle();
-    if (!error && data) isAdmin = true;
-  } catch {}
-}
+const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+const isAdmin = String(session?.user?.app_metadata?.role || "").toLowerCase() === "admin";
 if (sessionError || !session) {
   window.location.replace("login.html?next=admin.html");
 } else if (!isAdmin) {
@@ -50,80 +39,66 @@ if (sessionError || !session) {
 async function loadOverview() {
   const button = $("#admin-refresh");
   if (button) { button.disabled = true; button.textContent = "Refreshing…"; }
-  const [profiles, ledger, smsOrders, board] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("wallet_ledger").select("id,entry_type,amount_kobo,description,status,created_at").order("created_at", { ascending: false }).limit(12),
-    supabase.functions.invoke("sparkle-sms-orders", { body: { action: "admin-dashboard" } }),
-    supabase.from("platform_settings").select("sms_board_config").eq("singleton", true).maybeSingle()
-  ]);
-  const failures = [profiles, ledger, smsOrders, board].filter(result => result.error);
-  if (failures.length) showError("Some dashboard information could not be loaded. Check administrator access and database permissions, then refresh.");
-  else { const node = $("#admin-error"); if (node) { node.hidden = true; node.textContent = ""; } }
-
-  let orderResponse = smsOrders;
-  dashboardEndpointAvailable = !orderResponse.error && orderResponse.data?.success === true && Array.isArray(orderResponse.data.orders);
-  if (!dashboardEndpointAvailable) {
-    orderResponse = await supabase.functions.invoke("sparkle-sms-orders", { body: { action: "admin-orders" } });
-  }
-  if (orderResponse.error || orderResponse.data?.success === false) {
-    showError(orderResponse.data?.error || orderResponse.error?.message || "Could not load SMS order data.");
-    allSmsOrders = [];
-  } else {
-    allSmsOrders = Array.isArray(orderResponse.data?.orders) ? orderResponse.data.orders : [];
-  }
-  const note = $("#admin-data-note");
-  const orderLabel = $("#stat-orders-label");
-  if (note) {
-    note.hidden = dashboardEndpointAvailable;
-    note.textContent = dashboardEndpointAvailable ? "" : "Temporary data limit: the secure existing SMS Orders endpoint returns the latest 200 orders and does not include provider-cost fields. Full date-range sales and profit reporting will be available after the new dashboard endpoint is deployed to Supabase.";
-  }
-  if (orderLabel) orderLabel.textContent = dashboardEndpointAvailable ? "Total number orders" : "Orders loaded · latest 200";
-  setText("#stat-customers", profiles.count == null ? "—" : profiles.count.toLocaleString("en-NG"));
-  renderBusinessMetrics();
-
-  const serviceList = $("#admin-services");
-  if (serviceList) {
-    serviceList.replaceChildren();
-    const config = board.data?.sms_board_config || {};
-    const server1 = config.servers?.server1?.enabled !== false;
-    const server2 = config.servers?.server2?.enabled !== false;
-    const routes = [
-      { name: "USA tab · TestVerified", detail: "Dedicated USA catalogue · separate from All Countries", enabled: true, statusLabel: "Fixed route" },
-      { name: "All Countries · Server 1", detail: "VirtualSMS international · FetchSMS for USA", enabled: server1 },
-      { name: "All Countries · Server 2", detail: "SMSBower pool inventory", enabled: server2 }
-    ];
-    for (const route of routes) {
-      const item = document.createElement("div"); item.className = "admin-service-row";
-      const detail = document.createElement("div");
-      const name = document.createElement("strong"); name.textContent = route.name;
-      const meta = document.createElement("small"); meta.textContent = route.detail;
-      detail.append(name, meta);
-      const status = document.createElement("span"); status.className = "pill " + (route.enabled ? "active" : "inactive"); status.textContent = route.statusLabel || (route.enabled ? "Enabled" : "Disabled");
-      item.append(detail, status); serviceList.append(item);
+  try {
+    const { data, error } = await supabase.functions.invoke("admin-dashboard", { body: { action: "overview" } });
+    if (error || !data?.success) throw new Error(data?.error || error?.message || "Could not load live dashboard data.");
+    allSmsOrders = Array.isArray(data.orders) ? data.orders : [];
+    dashboardEndpointAvailable = true;
+    setText("#stat-customers", Number(data.customers_count || 0).toLocaleString("en-NG"));
+    const note = $("#admin-data-note");
+    if (note) {
+      note.hidden = !data.orders_truncated;
+      note.textContent = data.orders_truncated ? "Only the latest 50,000 orders are included in this view. Contact support for a full historical export." : "";
     }
-  }
-
-  const activity = $("#admin-activity");
-  if (activity) {
-    activity.replaceChildren();
-    for (const row of ledger.data || []) {
-      const item = document.createElement("article");
-      item.className = "activity-row";
-      const detail = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = row.description || (row.entry_type === "credit" ? "Wallet credit" : "Wallet activity");
-      const meta = document.createElement("small");
-      meta.textContent = new Date(row.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + " · " + row.status;
-      detail.append(title, meta);
-      const amount = document.createElement("b");
-      amount.textContent = (row.entry_type === "debit" ? "−" : "+") + money(row.amount_kobo);
-      item.append(detail, amount);
-      activity.append(item);
+    const orderLabel = $("#stat-orders-label");
+    if (orderLabel) orderLabel.textContent = "Total number orders";
+    const serviceList = $("#admin-services");
+    if (serviceList) {
+      serviceList.replaceChildren();
+      const config = data.sms_board_config || {};
+      const server1 = config.servers?.server1?.enabled !== false;
+      const server2 = config.servers?.server2?.enabled !== false;
+      const routes = [
+        { name: "USA tab · TestVerified", detail: "Dedicated USA catalogue · separate from All Countries", enabled: true, statusLabel: "Fixed route" },
+        { name: "All Countries · Server 1", detail: "VirtualSMS international · FetchSMS for USA", enabled: server1 },
+        { name: "All Countries · Server 2", detail: "SMSBower pool inventory", enabled: server2 }
+      ];
+      for (const route of routes) {
+        const item = document.createElement("div"); item.className = "admin-service-row";
+        const detail = document.createElement("div");
+        const name = document.createElement("strong"); name.textContent = route.name;
+        const meta = document.createElement("small"); meta.textContent = route.detail;
+        detail.append(name, meta);
+        const status = document.createElement("span"); status.className = "pill " + (route.enabled ? "active" : "inactive"); status.textContent = route.statusLabel || (route.enabled ? "Enabled" : "Disabled");
+        item.append(detail, status); serviceList.append(item);
+      }
     }
-    if (!ledger.data?.length) activity.textContent = "No wallet activity has been recorded yet.";
+    const activity = $("#admin-activity");
+    if (activity) {
+      activity.replaceChildren();
+      for (const row of data.ledger || []) {
+        const item = document.createElement("article"); item.className = "activity-row";
+        const detail = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = row.description || (row.entry_type === "credit" ? "Wallet credit" : "Wallet activity");
+        const meta = document.createElement("small");
+        meta.textContent = new Date(row.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + " · " + row.status;
+        detail.append(title, meta);
+        const amount = document.createElement("b");
+        amount.textContent = (row.entry_type === "debit" ? "−" : "+") + money(row.amount_kobo);
+        item.append(detail, amount); activity.append(item);
+      }
+      if (!data.ledger?.length) activity.textContent = "No wallet activity has been recorded yet.";
+    }
+    const errorNode = $("#admin-error");
+    if (errorNode) { errorNode.hidden = true; errorNode.textContent = ""; }
+    setText("#admin-updated", "Updated " + new Date(data.generated_at || Date.now()).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" }));
+    renderBusinessMetrics();
+  } catch (error) {
+    showError(error instanceof Error ? error.message : "Could not load live dashboard data.");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "↻ Refresh dashboard"; }
   }
-  setText("#admin-updated", "Updated " + new Date().toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" }));
-  if (button) { button.disabled = false; button.textContent = "↻ Refresh dashboard"; }
 }
 
 function selectedPeriodOrders() {
