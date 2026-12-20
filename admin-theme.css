@@ -46,3 +46,7 @@ body[data-admin-only] .chat-composer-bar textarea{background:transparent!importa
 
 body[data-admin-only] .btn.secondary,body[data-admin-only] button.secondary{background:#1b3552!important;border:1px solid #426080!important;color:#eaf3ff!important}
 body[data-admin-only] .btn.danger,body[data-admin-only] button.danger{background:#482b35!important;border:1px solid #79404b!important;color:#ffc0c8!important}
+
+/* Keep administrator destinations inside the hamburger menu; leave sign-out visible. */
+body[data-admin-only] .topbar nav>a,body[data-admin-only] .app-header .app-nav>a{display:none!important}
+body[data-admin-only] .topbar nav .signout-btn,body[data-admin-only] .app-header .app-nav .nav-signout{display:inline-flex!important}
