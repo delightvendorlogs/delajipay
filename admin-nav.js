@@ -1,4 +1,4 @@
-const adminLinks=[["index.html","Customer Dashboard"],["admin-customers.html","Customers"],["admin-wallets.html","Wallets"],["admin-sms-orders.html","SMS orders"],["admin-sms-board.html","SMS board management"],["admin-providers.html","Providers"],["admin-pricing.html","SMS pricing"],["admin-settings.html","Platform settings"],["admin-support.html","Support inbox"],["admin-notifications.html","Notifications"]];
+const adminLinks=[["dashboard.html","Customer Dashboard"],["admin-customers.html","Customers"],["admin-wallets.html","Wallets"],["admin-sms-orders.html","SMS orders"],["admin-sms-board.html","SMS board management"],["admin-providers.html","Providers"],["admin-pricing.html","SMS pricing"],["admin-settings.html","Platform settings"],["admin-support.html","Support inbox"],["admin-notifications.html","Notifications"]];
 const header=document.querySelector(".topbar,.app-header");
 if(header&&!header.querySelector(".admin-nav-menu")){
  header.classList.add("admin-menu-host");
