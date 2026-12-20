@@ -34,6 +34,8 @@ if (sessionError || !session) {
   });
   $("#admin-start-date")?.addEventListener("change", renderBusinessMetrics);
   $("#admin-end-date")?.addEventListener("change", renderBusinessMetrics);
+  $("#admin-status")?.addEventListener("change", renderBusinessMetrics);
+  $("#admin-service")?.addEventListener("change", renderBusinessMetrics);
 }
 
 async function loadOverview() {
@@ -52,44 +54,18 @@ async function loadOverview() {
     }
     const orderLabel = $("#stat-orders-label");
     if (orderLabel) orderLabel.textContent = "Total number orders";
-    const serviceList = $("#admin-services");
-    if (serviceList) {
-      serviceList.replaceChildren();
-      const config = data.sms_board_config || {};
-      const server1 = config.servers?.server1?.enabled !== false;
-      const server2 = config.servers?.server2?.enabled !== false;
-      const routes = [
-        { name: "USA tab · TestVerified", detail: "Dedicated USA catalogue · separate from All Countries", enabled: true, statusLabel: "Fixed route" },
-        { name: "All Countries · Server 1", detail: "VirtualSMS international · FetchSMS for USA", enabled: server1 },
-        { name: "All Countries · Server 2", detail: "SMSBower pool inventory", enabled: server2 }
-      ];
-      for (const route of routes) {
-        const item = document.createElement("div"); item.className = "admin-service-row";
-        const detail = document.createElement("div");
-        const name = document.createElement("strong"); name.textContent = route.name;
-        const meta = document.createElement("small"); meta.textContent = route.detail;
-        detail.append(name, meta);
-        const status = document.createElement("span"); status.className = "pill " + (route.enabled ? "active" : "inactive"); status.textContent = route.statusLabel || (route.enabled ? "Enabled" : "Disabled");
-        item.append(detail, status); serviceList.append(item);
-      }
+    const serviceSelect = $("#admin-service");
+    if (serviceSelect) {
+      const selected = serviceSelect.value || "all";
+      const names = [...new Set(allSmsOrders.map(order => String(order.service_name || "").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      serviceSelect.replaceChildren();
+      const all = document.createElement("option"); all.value = "all"; all.textContent = "All services"; serviceSelect.append(all);
+      for (const name of names) { const option = document.createElement("option"); option.value = name; option.textContent = name; serviceSelect.append(option); }
+      serviceSelect.value = names.includes(selected) ? selected : "all";
     }
-    const activity = $("#admin-activity");
-    if (activity) {
-      activity.replaceChildren();
-      for (const row of data.ledger || []) {
-        const item = document.createElement("article"); item.className = "activity-row";
-        const detail = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = row.description || (row.entry_type === "credit" ? "Wallet credit" : "Wallet activity");
-        const meta = document.createElement("small");
-        meta.textContent = new Date(row.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + " · " + row.status;
-        detail.append(title, meta);
-        const amount = document.createElement("b");
-        amount.textContent = (row.entry_type === "debit" ? "−" : "+") + money(row.amount_kobo);
-        item.append(detail, amount); activity.append(item);
-      }
-      if (!data.ledger?.length) activity.textContent = "No wallet activity has been recorded yet.";
-    }
+    setText("#stat-customers", Number(data.customers_count || 0).toLocaleString("en-NG"));
+    setText("#stat-customer-total", Number(data.customers_count || 0).toLocaleString("en-NG"));
+    setText("#stat-order-total", allSmsOrders.length.toLocaleString("en-NG"));
     const errorNode = $("#admin-error");
     if (errorNode) { errorNode.hidden = true; errorNode.textContent = ""; }
     setText("#admin-updated", "Updated " + new Date(data.generated_at || Date.now()).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" }));
@@ -132,24 +108,39 @@ function selectedPeriodOrders() {
   });
 }
 
+function normalizedStatus(order) {
+  const value = String(order.status || "").toLowerCase();
+  if (["received","completed","success","successful"].includes(value)) return "completed";
+  if (["failed","failure","error"].includes(value)) return "failed";
+  if (["cancelled","canceled","refunded"].includes(value)) return "cancelled";
+  return value || "other";
+}
+
 function renderBusinessMetrics() {
   const rows = selectedPeriodOrders();
   if (!rows) {
-    for (const id of ["#stat-sales","#stat-orders","#stat-aov","#stat-profit","#stat-missing-cost","#stat-pending"]) setText(id, "Select dates");
+    for (const id of ["#stat-sales","#stat-orders","#stat-aov","#stat-profit"]) setText(id, "Select dates");
     return;
   }
-  const completed = rows.filter(order => ["received","completed","success","successful"].includes(String(order.status || "").toLowerCase()));
-  const pending = rows.filter(order => ["waiting","creating","unknown","pending","processing","initiated"].includes(String(order.status || "").toLowerCase()));
+  const status = $("#admin-status")?.value || "completed";
+  const service = $("#admin-service")?.value || "all";
+  const filtered = rows.filter(order =>
+    (status === "all" || normalizedStatus(order) === status) &&
+    (service === "all" || String(order.service_name || "") === service)
+  );
+  const completed = filtered.filter(order => normalizedStatus(order) === "completed");
   const salesKobo = completed.reduce((sum, order) => sum + Number(order.customer_price_kobo || 0), 0);
   const withCost = completed.filter(order => order.provider_cost_kobo !== null && order.provider_cost_kobo !== undefined && Number.isFinite(Number(order.provider_cost_kobo)));
   const profitKobo = withCost.reduce((sum, order) => sum + Number(order.customer_price_kobo || 0) - Number(order.provider_cost_kobo || 0), 0);
-  const missingCost = completed.length - withCost.length;
   setText("#stat-sales", money(salesKobo));
-  setText("#stat-orders", rows.length.toLocaleString("en-NG"));
+  setText("#stat-orders", filtered.length.toLocaleString("en-NG"));
+  setText("#stat-orders-label", status === "all" ? "Orders" : status.charAt(0).toUpperCase()+status.slice(1)+" orders");
   setText("#stat-aov", completed.length ? money(salesKobo / completed.length) : money(0));
-  setText("#stat-profit", dashboardEndpointAvailable ? (withCost.length ? money(profitKobo) : "—") : "Pending deploy");
-  setText("#stat-missing-cost", dashboardEndpointAvailable ? missingCost.toLocaleString("en-NG") : "—");
-  setText("#stat-pending", pending.length.toLocaleString("en-NG"));
+  setText("#stat-profit", dashboardEndpointAvailable ? (withCost.length ? money(profitKobo) : money(0)) : "Pending deploy");
+  const allCompleted = allSmsOrders.filter(order => normalizedStatus(order) === "completed");
+  const allSales = allCompleted.reduce((sum, order) => sum + Number(order.customer_price_kobo || 0), 0);
+  setText("#stat-all-sales", money(allSales));
+  setText("#stat-all-orders", allCompleted.length.toLocaleString("en-NG"));
 }
 
 $("#admin-refresh")?.addEventListener("click", loadOverview);
