@@ -52,14 +52,14 @@ async function loadOverview() {
   const [profiles, ledger, smsOrders, board] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("wallet_ledger").select("id,entry_type,amount_kobo,description,status,created_at").order("created_at", { ascending: false }).limit(12),
-    supabase.from("sparkle_sms_orders").select("id,customer_price_kobo,provider_cost_kobo,status,created_at,country_name,service_name,phone_number").order("created_at", { ascending: false }).limit(5000),
+    supabase.functions.invoke("sparkle-sms-orders", { body: { action: "admin-dashboard" } }),
     supabase.from("platform_settings").select("sms_board_config").eq("singleton", true).maybeSingle()
   ]);
   const failures = [profiles, ledger, smsOrders, board].filter(result => result.error);
   if (failures.length) showError("Some dashboard information could not be loaded. Check administrator access and database permissions, then refresh.");
   else { const node = $("#admin-error"); if (node) { node.hidden = true; node.textContent = ""; } }
 
-  allSmsOrders = smsOrders.data || [];
+  allSmsOrders = smsOrders.data?.orders || [];
   setText("#stat-customers", profiles.count == null ? "—" : profiles.count.toLocaleString("en-NG"));
   renderBusinessMetrics();
 
