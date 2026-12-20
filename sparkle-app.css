@@ -314,3 +314,71 @@ body.bjverify-app .app-header .nav-signout{border:1px solid #344d6d;border-radiu
 .how-it-works-tip p{margin:0;color:#c2d0e2;font-size:10px;line-height:1.35}
 .how-it-works-understand{width:100%;margin-top:5px;padding:8px 12px;border:0;border-radius:8px;background:linear-gradient(110deg,#5b9cf5,#31c9e4);color:#061327;font-size:12px;font-weight:850;cursor:pointer}
 @media(max-width:480px){.how-it-works-overlay{padding:7px}.how-it-works-card{width:min(100%,340px);max-height:72dvh;border-radius:13px}.how-it-works-header{padding:7px 9px}.how-it-works-content{padding:7px 9px 9px}.how-it-works-tip{gap:7px;padding:6px 7px}.how-it-works-tip p{font-size:9.5px}}
+
+/* BojexSim customer dashboard — compact blue-and-white layout. */
+body.dashboard-page{background:#f4f9fd!important;color:#172334!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;padding-bottom:0!important}
+body.dashboard-page .app-header{height:66px;padding:0 max(17px,calc((100% - 620px)/2));background:#fff!important;border-bottom:1px solid #e4edf5!important;box-shadow:0 3px 12px rgba(32,111,175,.04);position:sticky;top:0;z-index:100}
+body.dashboard-page .app-brand{gap:9px;color:#172334!important;font:800 19px/1.1 Manrope,Inter,sans-serif!important;letter-spacing:-.55px}
+body.dashboard-page .app-brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#2388e8,#22b9d5)!important;color:#fff!important}
+body.dashboard-page .app-brand-mark svg{width:25px;height:25px}
+body.dashboard-page .app-mobile-menu{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;margin-left:auto;padding:9px;border:1px solid #e2ebf3;border-radius:11px;background:#f5f9fd;color:#176fc3;font-size:0;cursor:pointer}
+body.dashboard-page .app-mobile-menu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body.dashboard-page .app-wrap{width:min(100%,620px)!important;max-width:620px!important;margin:0 auto!important;padding:17px 15px 30px!important}
+body.dashboard-page .app-welcome{display:block;margin:0 0 14px;padding:4px 2px 7px;background:transparent!important;border:0!important;box-shadow:none!important}
+body.dashboard-page .app-eyebrow{font-size:9px!important;letter-spacing:1.3px!important;color:#2388e8!important;font-weight:850!important}
+body.dashboard-page .app-welcome h1{margin:5px 0 4px;color:#172334!important;font:800 23px/1.2 Manrope,Inter,sans-serif!important;letter-spacing:-.5px}
+body.dashboard-page .app-subtitle{margin:0;color:#718096!important;font-size:11px!important;line-height:1.5}
+body.dashboard-page .app-wallet{margin:0 0 17px!important;padding:17px 16px 14px!important;border:0!important;border-radius:17px!important;background:linear-gradient(135deg,#2388e8,#176fc3 72%,#155ba8)!important;color:#fff!important;box-shadow:0 9px 24px rgba(35,136,232,.2)!important}
+body.dashboard-page .dashboard-wallet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.dashboard-page .app-wallet-label{display:block;color:#e7f3ff!important;font-size:9px!important;letter-spacing:1px;font-weight:850}
+body.dashboard-page .dashboard-wallet-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#ffffff25;color:#fff}
+body.dashboard-page .dashboard-wallet-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.dashboard-page .app-wallet>strong{display:block;margin:7px 0 13px;color:#fff!important;font:800 27px/1.2 Manrope,Inter,sans-serif!important;letter-spacing:-.6px}
+body.dashboard-page .dashboard-wallet-actions{display:flex;align-items:center;gap:9px;padding-top:11px;border-top:1px solid #ffffff45}
+body.dashboard-page .dashboard-wallet-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:9px;font-size:10px;font-weight:800}
+body.dashboard-page .dashboard-fund-link{background:#fff;color:#176fc3!important}
+body.dashboard-page .dashboard-wallet-secondary{border:1px solid #ffffff65;color:#fff!important;background:#ffffff12}
+body.dashboard-page .dashboard-section{margin:0 0 15px;padding:14px 13px;border:1px solid #e5edf5;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(32,111,175,.045)}
+body.dashboard-page .dashboard-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 11px}
+body.dashboard-page .dashboard-section-heading h2{margin:0;color:#172334;font:800 14px/1.25 Manrope,Inter,sans-serif;letter-spacing:-.15px}
+body.dashboard-page .dashboard-section-heading p{margin:4px 0 0;color:#718096;font-size:10px;line-height:1.4}
+body.dashboard-page .dashboard-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.dashboard-page .dashboard-quick-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:9px 7px;border:1px solid #edf2f7;border-radius:12px;background:#fbfdff;color:#172334!important}
+body.dashboard-page .dashboard-quick-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px}
+body.dashboard-page .dashboard-quick-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.dashboard-page .quick-blue{background:#eaf5ff;color:#237fc9}body.dashboard-page .quick-green{background:#e8f9f1;color:#159b62}body.dashboard-page .quick-orange{background:#fff3e6;color:#d98227}body.dashboard-page .quick-purple{background:#f1edff;color:#7656c8}
+body.dashboard-page .dashboard-quick-card strong{font-size:10px;line-height:1.25;font-weight:850}
+body.dashboard-page .dashboard-quick-card small{font-size:8px;line-height:1.35;color:#7b8999}
+body.dashboard-page .dashboard-catalogue-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+body.dashboard-page .dashboard-catalogue-card{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 9px;border:1px solid #e5edf5;border-radius:12px;background:#f9fcff;color:#172334!important}
+body.dashboard-page .dashboard-catalogue-flag{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#edf6ff;font-size:20px}
+body.dashboard-page .dashboard-catalogue-copy{display:grid;gap:3px;min-width:0;flex:1}
+body.dashboard-page .dashboard-catalogue-copy strong{font-size:10px;font-weight:850}
+body.dashboard-page .dashboard-catalogue-copy small{font-size:8px;line-height:1.35;color:#718096}
+body.dashboard-page .dashboard-catalogue-arrow{color:#2388e8;font-size:18px;font-weight:800}
+body.dashboard-page .dashboard-activity-heading{align-items:center}
+body.dashboard-page .dashboard-view-link{white-space:nowrap;color:#176fc3!important;font-size:10px;font-weight:800}
+body.dashboard-page .dashboard-activity-list{display:grid;gap:8px}
+body.dashboard-page .dashboard-activity-list .app-empty{padding:13px;border:1px dashed #dce7f0;border-radius:10px;background:#f9fcff;color:#7a8999;text-align:center;font-size:10px}
+body.dashboard-page .dashboard-activity-list .activity-row,body.dashboard-page .dashboard-activity-list .transaction-row,body.dashboard-page .dashboard-activity-list .ledger-entry-link{background:#f9fcff!important;border-color:#e6edf4!important;color:#172334!important}
+body.dashboard-page .dashboard-activity-list .activity-row strong,body.dashboard-page .dashboard-activity-list .transaction-main strong,body.dashboard-page .dashboard-activity-list .ledger-entry-link>b{color:#172334!important}
+body.dashboard-page .dashboard-activity-list .activity-row small,body.dashboard-page .dashboard-activity-list .transaction-main span,body.dashboard-page .dashboard-activity-list .transaction-main small,body.dashboard-page .dashboard-activity-list .ledger-entry-link small{color:#718096!important}
+body.dashboard-page .app-footer{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;padding:5px 15px 25px;color:#7c8998!important;font-size:9px}
+body.dashboard-page .app-footer a{color:#60758b!important}
+.dashboard-menu-overlay{position:fixed;inset:0;z-index:1000;display:none;background:rgba(8,24,39,.42)}
+.dashboard-menu-overlay.show{display:block}
+.dashboard-side-menu{position:absolute;left:0;top:0;bottom:0;width:min(310px,88vw);display:flex;flex-direction:column;padding:18px;background:#fff;box-shadow:14px 0 35px rgba(0,0,0,.12);overflow-y:auto}
+.dashboard-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;color:#172334;font-size:19px;font-weight:850}
+.dashboard-menu-close{width:37px;height:37px;border:0;border-radius:11px;background:#f3f7fa;color:#687581;font-size:23px}
+.dashboard-menu-user{display:grid;gap:4px;margin-bottom:14px;padding:14px;border-radius:15px;background:#eef7ff}
+.dashboard-menu-user strong{color:#172334;font-size:13px}
+.dashboard-menu-user small{overflow:hidden;color:#718096;font-size:10px;text-overflow:ellipsis}
+.dashboard-menu-links{display:grid;gap:3px}
+.dashboard-menu-links>a{display:flex;align-items:center;gap:12px;min-height:43px;padding:0 10px;border-radius:11px;color:#172334;font-size:12px;font-weight:750}
+.dashboard-menu-links>a:hover{background:#f3f8fc}
+.dashboard-menu-links>a span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#edf6fd;color:#237fb9;font-size:16px}
+.dashboard-menu-divider{height:1px;margin:9px 0;background:#edf1f4}
+.dashboard-menu-signout{display:flex;align-items:center;gap:12px;width:100%;min-height:43px;margin-top:auto;padding:0 10px;border:0;border-radius:11px;background:transparent;color:#dc404c;text-align:left;font-size:12px;font-weight:800}
+.dashboard-menu-signout span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#fff0f1;color:#dc404c;font-size:16px}
+.dashboard-menu-overlay [hidden]{display:none!important}
+@media(max-width:390px){body.dashboard-page .dashboard-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.dashboard-page .dashboard-catalogue-grid{grid-template-columns:1fr}body.dashboard-page .dashboard-section{padding:12px 10px}}
