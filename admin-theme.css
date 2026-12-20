@@ -90,3 +90,62 @@ body[data-admin-only] .admin-nav-menu-panel{background:#fff!important;border-col
 body[data-admin-only] .admin-nav-menu-panel a{color:#254966!important}
 body[data-admin-only] .admin-nav-menu-panel a:hover,body[data-admin-only] .admin-nav-menu-panel a[aria-current=page]{background:#edf6ff!important;color:#176db5!important}
 body[data-admin-only] .admin-nav-menu-panel .admin-nav-external{border-color:#e1ebf4!important}
+
+
+/* Final admin component overrides, including page-local inline component themes */
+body[data-admin-only]{color-scheme:light!important;background:#f2f8ff!important;color:#173b5c!important}
+body[data-admin-only] .sms-admin-metrics article,
+body[data-admin-only] .admin-stat,
+body[data-admin-only] .admin-panel,
+body[data-admin-only] .panel,
+body[data-admin-only] .stat-card,
+body[data-admin-only] .metric-card,
+body[data-admin-only] .customer-count article,
+body[data-admin-only] .admin-card,
+body[data-admin-only] .admin-table-wrap{
+ background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important;
+ box-shadow:0 8px 24px rgba(31,100,158,.07)!important
+}
+body[data-admin-only] .sms-admin-metrics article strong,
+body[data-admin-only] .admin-stat strong,
+body[data-admin-only] .stat-card strong,
+body[data-admin-only] .metric-card strong{color:#176db5!important}
+body[data-admin-only] .sms-admin-metrics article small{color:#71869c!important}
+body[data-admin-only] .sms-order-card,
+body[data-admin-only] .sms-order-row,
+body[data-admin-only] .admin-order-card,
+body[data-admin-only] .admin-transaction-row,
+body[data-admin-only] .admin-wallet-row,
+body[data-admin-only] .customer-row{
+ background:#fff!important;border:1px solid #d8e8f6!important;color:#173b5c!important
+}
+body[data-admin-only] .sms-order-card strong,
+body[data-admin-only] .sms-order-row strong,
+body[data-admin-only] .admin-order-card strong{color:#173b5c!important}
+body[data-admin-only] .admin-table-wrap table,
+body[data-admin-only] .admin-table{background:#fff!important}
+body[data-admin-only] .admin-table th,
+body[data-admin-only] .admin-table thead th{background:#e7f3ff!important;color:#286b9e!important;border-color:#d8e8f6!important}
+body[data-admin-only] .admin-table td{background:#fff!important;color:#31536f!important;border-color:#e2edf6!important}
+body[data-admin-only] .admin-table tbody tr:hover td{background:#f4f9ff!important}
+body[data-admin-only] .admin-wallet-card,
+body[data-admin-only] .wallet-summary,
+body[data-admin-only] .balance-card{
+ background:linear-gradient(125deg,#dcefff,#c5e3ff 60%,#eaf5ff)!important;
+ color:#173b5c!important;border:1px solid #b9d9f5!important
+}
+body[data-admin-only] .admin-wallet-card strong,
+body[data-admin-only] .wallet-summary strong,
+body[data-admin-only] .balance-card strong{color:#176db5!important}
+body[data-admin-only] .status-success,
+body[data-admin-only] .status-completed,
+body[data-admin-only] .status-received,
+body[data-admin-only] .pill.success{background:#e4f7ed!important;color:#167447!important;border:1px solid #bce8d0!important}
+body[data-admin-only] .status-pending,
+body[data-admin-only] .status-waiting{background:#fff6df!important;color:#866319!important}
+body[data-admin-only] .status-failed,
+body[data-admin-only] .status-cancelled,
+body[data-admin-only] .status-expired{background:#fff0f1!important;color:#ad3c4d!important}
+body[data-admin-only] .admin-button.primary,
+body[data-admin-only] .btn-primary,
+body[data-admin-only] button.primary{background:#2788df!important;color:#fff!important}
