@@ -16,10 +16,22 @@ const showError = (message) => {
   if (node) { node.hidden = false; node.textContent = message; }
 };
 
-const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+let { data: { session }, error: sessionError } = await supabase.auth.getSession();
+if (session) {
+  const refreshed = await supabase.auth.refreshSession();
+  if (!refreshed.error && refreshed.data?.session) session = refreshed.data.session;
+  else if (refreshed.error) session = null;
+}
+let isAdmin = session?.user?.app_metadata?.role === "admin";
+if (session && !isAdmin) {
+  try {
+    const { data, error } = await supabase.from("admin_users").select("user_id").eq("user_id", session.user.id).maybeSingle();
+    if (!error && data) isAdmin = true;
+  } catch {}
+}
 if (sessionError || !session) {
   window.location.replace("login.html?next=admin.html");
-} else if (session.user.app_metadata?.role !== "admin") {
+} else if (!isAdmin) {
   window.location.replace("dashboard.html");
 } else {
   setText("#admin-user", session.user.email || "Administrator");
